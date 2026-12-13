@@ -1,0 +1,955 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TerezeDe</title>
+<meta name="claude:search" content="TerezeDe is a Kazakh-language anonymous interest chat site. People join topic chats shown as windows, read a feed, and admins manage requests and removal votes. Runs as a demo until a database is connected.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Purple & White. Телефон: төменгі мәзір. Кең экран: сол жақ мәзір. */
+:root{--bg:#F6F3FD;--card:#FFFFFF;--ink:#231B3D;--mute:#665F82;--line:#E6DFFA;--acc:#6D28D9;--soft:#EEE7FE;--on:#FFFFFF;--bad:#B3261E;--pink:#FFE0E9;--green:#D6F3E4;--shadow:0 6px 20px #6d28d914}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141021;--card:#1E1930;--ink:#F2EEFC;--mute:#ADA5C8;--line:#342C50;--acc:#B69CFF;--soft:#2D2450;--on:#1B1033;--bad:#FF8A80;--pink:#4A2433;--green:#1F3D30;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141021;--card:#1E1930;--ink:#F2EEFC;--mute:#ADA5C8;--line:#342C50;--acc:#B69CFF;--soft:#2D2450;--on:#1B1033;--bad:#FF8A80;--pink:#4A2433;--green:#1F3D30;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+#top{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--line);z-index:3}
+#top>div{max-width:640px;margin:0 auto;padding:6px 16px;display:flex;align-items:center;gap:4px}
+#app{max-width:640px;margin:0 auto;padding-inline:16px;padding-block:12px 112px}
+body.typing #app{padding-bottom:140px}
+h1{font-size:26px;margin:6px 0 12px}h2{font-size:18px;margin:18px 0 8px}h3{font-size:14px;margin:14px 0 6px}
+.hero{font-size:30px}.grow{flex:1;min-width:0}.mute{color:var(--mute);font-size:13px}.center{text-align:center}.top8{margin-top:8px}.wide{width:100%}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nowrap{flex-wrap:nowrap}
+.head h1{margin:6px 0}.head{margin-bottom:10px}
+.card{background:var(--card);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow);border:1px solid var(--line);overflow-wrap:anywhere}
+.card.row{display:flex}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:14px;border:1px solid var(--acc);background:var(--acc);color:var(--on);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.ghost{background:transparent;color:var(--acc);border-color:var(--line)}
+button:disabled{opacity:.5}
+.ib{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:0 8px;border:0;border-radius:12px;background:transparent;color:var(--mute);position:relative;cursor:pointer}
+.ib.on{color:var(--acc)}.ib.tiny{min-height:32px}
+.brand{background:none;border:0;color:var(--ink);font-size:19px;font-weight:800;padding:0}
+.badge{position:absolute;top:4px;right:2px;background:var(--bad);color:var(--card);border-radius:99px;font-size:11px;line-height:16px;min-width:16px;padding:0 4px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-width:0;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+label{display:block;font-weight:600;margin:10px 0}label.row{display:flex}label.ib{margin:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--card);color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:6px 14px;min-height:38px;font-size:13px;font-weight:600;margin:0}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.ava{width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--acc);font-weight:800;display:grid;place-items:center;flex:none;object-fit:cover}
+.ava.sm{width:32px;height:32px;font-size:13px}.ava.sq{border-radius:14px}.ava.big{width:84px;height:84px;font-size:34px}
+.body{white-space:pre-wrap;margin:8px 0;overflow-wrap:anywhere}.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tag{background:none;border:0;color:var(--acc);padding:0;min-height:0;display:inline;font-weight:600}
+.tag.pill{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px;min-height:32px;display:inline-flex}
+.pin{font-size:12px;font-weight:700;color:var(--acc);margin-bottom:8px}
+.acts{margin:6px 0 -6px -8px;gap:2px}
+.media{display:grid;gap:6px;margin:8px 0}.media.many{grid-template-columns:1fr 1fr}.media img,.media video{width:100%;max-height:420px;object-fit:cover;border-radius:16px}
+.poll{justify-content:space-between;width:100%;margin-bottom:8px;color:var(--ink);border-color:var(--line);background:linear-gradient(90deg,var(--soft) var(--w),transparent var(--w))}.poll.mine{border-color:var(--acc)}
+.reply{margin-left:28px}.card.new{border-color:var(--acc);background:var(--soft)}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-right:8px}
+.chathead{position:sticky;top:calc(58px + env(safe-area-inset-top,0px));background:var(--bg);z-index:2;padding:4px 0}
+.line{display:flex;gap:8px;align-items:flex-end;margin-bottom:10px}.line.me{justify-content:flex-end}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:8px 12px 2px;max-width:82%;min-width:150px;overflow-wrap:anywhere}
+.line.me .msg{background:var(--soft);border-radius:18px 18px 4px 18px}
+.msg img{max-width:100%;max-height:300px;border-radius:12px;display:block;margin:4px 0}.msg .body{margin:2px 0}.who{color:var(--acc);font-size:13px}
+.quote{border-left:3px solid var(--acc);padding:2px 8px;font-size:13px;color:var(--mute);margin:4px 0}
+.react{min-height:30px;padding:0 8px;background:var(--card);color:var(--ink);border-color:var(--line);margin-bottom:6px}.react.on{border-color:var(--acc);background:var(--soft)}
+.who-am{align-items:flex-start;margin-bottom:8px}.who-am h2{margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{flex-direction:column;align-items:flex-start;border:0;background:var(--soft);color:var(--ink);padding:12px;border-radius:18px;font-size:12px}.stat b{font-size:22px}.stat.chats{background:var(--pink)}.stat.saved{background:var(--green)}
+.list{width:100%;justify-content:flex-start;text-align:left;gap:12px;background:var(--card);color:var(--ink);border-color:var(--line);border-radius:18px;padding:10px 14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.sqi{width:38px;height:38px;border-radius:12px;background:var(--soft);display:grid;place-items:center;flex:none}.sqi.pink{background:var(--pink)}.sqi.green{background:var(--green)}
+#nav{position:fixed;z-index:4;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -6px 24px #6d28d926;padding:0 8px env(safe-area-inset-bottom,0px)}
+#nav button{flex-direction:column;gap:2px;background:none;border:0;color:var(--mute);min-height:64px;padding:4px;font-size:11px;border-radius:16px}
+.bubble{width:46px;height:34px;display:grid;place-items:center;border-radius:50%;transition:transform .2s}
+#nav button.on{color:var(--acc)}
+#nav button.on .bubble{width:54px;height:54px;margin-top:-24px;background:var(--card);border:6px solid var(--soft);background-clip:padding-box;box-shadow:var(--shadow)}
+#composer{position:fixed;z-index:3;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);padding:8px 12px 14px}
+#composer>*{max-width:640px;margin-inline:auto}
+body.typing #nav button.on .bubble{margin-top:0;width:46px;height:34px;border:0;background:var(--soft);box-shadow:none}
+body.typing #app{padding-bottom:170px}
+#fab{position:fixed;z-index:3;right:max(16px,calc(50% - 320px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;box-shadow:0 8px 22px #6d28d94d}
+#toast{z-index:7;position:fixed;left:16px;right:16px;bottom:150px;max-width:520px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px}
+#sheet{z-index:6;position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#sheet>div{width:100%;max-width:520px;max-height:86vh;overflow:auto;margin:0}#sheet h2{margin-top:4px}
+@media (min-width:900px){
+  body{padding-left:232px}
+  #nav{top:0;right:auto;width:232px;border-radius:0;display:flex;flex-direction:column;gap:6px;padding:76px 14px;box-shadow:none;border-right:1px solid var(--line)}
+  #nav button,#nav button.on{flex-direction:row;justify-content:flex-start;gap:14px;min-height:52px;font-size:16px;padding:0 14px}
+  #nav button.on{background:var(--soft)}
+  #nav .bubble,#nav button.on .bubble,body.typing #nav button.on .bubble{width:28px;height:28px;margin:0;border:0;background:none;box-shadow:none}
+  #composer{left:232px;bottom:0}#fab{bottom:32px;right:max(32px,calc((100% - 232px)/2 - 360px))}#app{padding-bottom:40px}
+  body.welcome{padding-left:0}
+}
+.note{display:flex;gap:12px;align-items:flex-start}.who-note{position:relative;flex:none}.who-note i{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--on);display:grid;place-items:center;border:2px solid var(--card)}.who-note i.like{background:#D6336C;color:#fff}
+#fab,.mainbtn,.chip.on{background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 55%,#E86BB5));border-color:transparent}
+#nav{padding-top:2px}
+#nav button.on .bubble{width:58px;height:58px;margin-top:-30px;background:var(--card);border:7px solid var(--bg);background-clip:border-box;box-shadow:0 -2px 14px #6d28d92e}
+#nav button.on .bubble path,#nav button.on .bubble circle{fill:color-mix(in srgb,var(--acc) 22%,transparent)}
+.card.new .ava{background:var(--card)}#find{margin-bottom:10px}
+@media (max-width:899px){body.typing #nav{display:none}body.typing #composer{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}body.typing #app{padding-bottom:110px}}
+@media (min-width:900px){#nav button.on .bubble,body.typing #nav button.on .bubble{width:28px;height:28px;margin:0;border:0;background:none;box-shadow:none}}
+.splash{background:linear-gradient(150deg,#7C3AED,#B4478F);color:#fff;border-radius:28px;padding:28px 22px;text-align:center}.splash img{background:#fff;border-radius:20px;padding:6px}.splash h1{margin:14px 0 0}
+.author{flex:1;min-width:0;justify-content:flex-start;gap:8px;padding:0;background:none;border:0;color:var(--ink);text-align:left;font-weight:400}.author .grow span,.author .grow b,.list .grow b,.list .grow .mute{display:block}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:16px;padding:4px;margin-bottom:10px}.seg button{background:transparent;border:0;color:var(--mute);min-height:38px}.seg button.on{background:var(--card);color:var(--acc);box-shadow:var(--shadow)}
+.handle{color:var(--acc);font-weight:600}.follows{margin:10px 0}.actions{margin-bottom:12px}
+#cam{position:fixed;inset:0;z-index:8;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}#cam video{width:min(100%,420px);aspect-ratio:1;object-fit:cover;border-radius:24px;transform:scaleX(-1)}#cam button.ghost{color:#fff}
+</style>
+<header id="top"></header>
+<main id="app">Жүктелуде…</main>
+<div id="composer" hidden></div>
+<button type="button" id="fab" data-act="compose" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<nav id="nav" hidden></nav>
+<div id="toast" role="status" hidden></div>
+<div id="sheet" hidden></div>
+<script>
+// ==== Нақты сайт үшін осы екі жолды толтырыңыз (README.md). Бос болса демо режим. ====
+const SUPABASE_URL = 'https://iwixfgfptgwpbhrjopjf.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_9XYcFx8bHQO-xDnQ0GXeOA_rgpQ1uuM';
+</script>
+<script>
+const LOGO='data:image/png;base64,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';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TOPICS=['Технология','Білім','Қоғам','Спорт','Тарих','Саясат','Ғарыш','Өнер','Кітап','Басқа'];
+const TAGS=['талқылау','жаңалықтар','кеңессұрау'];
+const RULES=['Адамға емес, пікірге жауап бер.','Жеке басқа, ұлтқа, дінге тиіспе.','Жеке деректі сұрама, таратпа.','Сын айт, бірақ қорлама.'];
+
+/* ---------- Демо дерекқор: тек осы браузерде ---------- */
+function demoApi(){
+  let db; const KEY='terezede-demo';
+  try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+  const now=()=>new Date().toISOString();
+  if(!db){
+    db={joined:false,n:100,chats:[],posts:[],reports:[]};
+    const mk=(title,topic,about,mine,names,msgs)=>{const id=++db.n;
+      const c={id,title,topic,about,question:'',members:names.map((a,i)=>({id:++db.n,alias:a,role:i?'member':'owner',status:'active',me:mine==='owner'&&!i})),messages:[],votes:[]};
+      msgs.forEach(([i,body])=>c.messages.push({id:++db.n,member:c.members[i].id,body,created:now()}));db.chats.push(c);return c};
+    const a=mk('Демо терезе','Басқа','Админ мүмкіндіктерін сынап көруге арналған мысал чат','owner',['Көк Қыран','Ақ Аққу','Тыныш Барыс','Түнгі Жұлдыз'],[[1,'Сәлем! Бұл мысал хабарлама.'],[2,'Мүшенің атын бассаң, әрекеттер шығады.']]);
+    a.members.push({id:++db.n,alias:'Дала Самал',role:'member',status:'pending',answer:'Қызық идеялар бөліскім келеді (мысал өтініш)'});
+    const b=mk('Ғарыш түні','Ғарыш','Жұлдыздар мен планеталар',null,['Алтын Бүркіт','Күміс Киік'],[[0,'Бүгін қай планетаны талқылаймыз?']]);
+    mk('Өткеннің ізі','Тарих','Туған өлке тарихы',null,['Батыл Тұлпар'],[]);
+    db.posts.push({id:++db.n,chat:b.id,member:b.members[0].id,body:'Осы аптада Марс туралы талқылау бастаймыз. Қосылыңдар! (мысал жазба)',tag:'талқылау',created:now(),deleted:false});
+    save();
+  }
+  const fail=m=>{throw new Error(m)};
+  const clean=(t,mx)=>{t=String(t??'').trim();if(t.length>mx)fail('Мәтін тым ұзын');if(/(\d[\s\-()]*){10,}/.test(t))fail('Телефон не карта нөмірін жазуға болмайды');return t};
+  const mine=c=>c.members.find(m=>m.me), today=d=>new Date(d).toDateString()===new Date().toDateString();
+  const demo=async(action,p={})=>{
+    const verified=!!(db.signed&&db.acc?.phone);
+    if(action==='me')return{joined:db.joined,mod:verified,verified,nick:verified?db.nick||'':'',phone:verified?db.acc.phone:null,interests:verified?db.interests||[]:[]};
+    const hash=t=>[...t].reduce((h,c)=>Math.imul(h^c.codePointAt(0),16777619)>>>0,2166136261);
+    const okNick=n=>{n=String(n||'').trim();if(n&&(!/^[\p{L}\p{N} _.]{2,20}$/u.test(n)||/admin|админ|moderator|модератор/i.test(n)||/\d{7,}/.test(n)))fail('Никнейм: 2–20 әріп не сан');return n};
+    if(action==='join_site'){if(!p.adult)fail('Сайт 16 жастан бастап');db.joined=true;save();return{}}
+    if(action==='send_code'){const has=db.acc?.phone===p.phone;
+      if(p.mode==='register'&&db.acc?.phone)fail(has?'Бұл нөмір тіркелген':'Демода бір ғана аккаунт ашылады');
+      if(p.mode==='reset'&&!has)fail('Бұл нөмір тіркелмеген');
+      const code=String(100000+Math.floor(Math.random()*900000));db.code={phone:p.phone,code,until:Date.now()+3e5,tries:0};save();return{code}}
+    if(action==='verify'){const k=db.code;if(!k||k.phone!==p.phone||Date.now()>k.until||++k.tries>5||k.code!==p.code){save();fail('Код қате не мерзімі өтті')}
+      const nick=p.mode==='register'?okNick(p.nick):db.nick;
+      db.acc={phone:p.phone,hash:hash(p.password)};db.nick=nick;if(nick)db.chats.forEach(c=>c.members.forEach(m=>{if(m.me)m.alias=nick}));db.code=null;db.joined=db.signed=true;save();return{}}
+    if(action==='login'){if(!db.acc||db.acc.phone!==p.phone||db.acc.hash!==hash(p.password))fail('Нөмір не құпия сөз қате');db.joined=db.signed=true;save();return{}}
+    if(action==='logout'){db.joined=db.signed=false;save();return{}}
+    if(action==='set_profile'){if(!verified)fail('Алдымен тіркеліңіз');db.nick=okNick(p.nick);db.interests=(p.interests||[]).slice(0,5);save();return{}}
+    if(action==='chats')return db.chats.map(c=>({id:c.id,title:c.title,topic:c.topic,about:c.about,question:c.question,members:c.members.filter(m=>m.status==='active').length,active:c.messages.at(-1)?.created,status:verified?mine(c)?.status||'none':'none',role:verified?mine(c)?.role:null}));
+    if(action==='report'&&p.kind==='post'){db.reports.push({id:++db.n,chat:p.chat,kind:'post',ref:p.ref,reason:p.reason,open:true});save();return{}}
+    if(action==='feed')return db.posts.filter(x=>!x.deleted).map(x=>{const c=db.chats.find(c=>c.id===x.chat),m=c.members.find(m=>m.id===x.member);return{...x,title:c.title,alias:m.alias,role:m.role}}).reverse();
+    if(!verified)fail('Алдымен тіркеліңіз');
+    if(action==='create'){const title=clean(p.title,40);if(title.length<2)fail('Чат атауын жазыңыз');const id=++db.n;
+      db.chats.push({id,title,topic:p.topic,about:clean(p.about,200),question:clean(p.question,150),members:[{id:++db.n,alias:db.nick||'Таңғы Сұңқар',role:'owner',status:'active',me:true}],messages:[],votes:[]});save();return{chat:id}}
+    if(action==='mod_queue')return db.reports.filter(r=>r.open).map(r=>{const c=db.chats.find(c=>c.id===r.chat);return{id:r.id,title:c.title,kind:r.kind,reason:r.reason,content:r.kind==='message'?c.messages.find(m=>m.id===r.ref)?.body:r.kind==='post'?db.posts.find(m=>m.id===r.ref)?.body:c.members.find(m=>m.id===r.ref)?.alias}});
+    if(action==='mod_resolve'){const r=db.reports.find(r=>r.id===p.report),c=db.chats.find(c=>c.id===r.chat);
+      const item=r.kind==='message'?c.messages.find(m=>m.id===r.ref):r.kind==='post'?db.posts.find(m=>m.id===r.ref):null;
+      if(p.do!=='dismiss'&&item)item.deleted=true;
+      if(p.do==='remove'||p.do==='ban'){const m=c.members.find(m=>m.id===(item?item.member:r.ref));if(m){m.status='removed';m.role='member'}}
+      r.open=false;save();return{}}
+    const c=db.chats.find(c=>c.id===p.chat);if(!c)fail('Чат табылмады');
+    let me=mine(c);
+    if(action==='request'){if(me?.status==='removed')fail('Сіз бұл чаттан шығарылғансыз');
+      if(!me)c.members.push(me={id:++db.n,alias:db.nick||'Көңілді Түлкі',role:'member',me:true});
+      me.status='active';save();return{demo:'Демода өтініш бірден қабылданды'}}
+    if(me?.status!=='active')fail('Сіз бұл чаттың мүшесі емессіз');
+    const active=c.members.filter(m=>m.status==='active'),lim=Math.min(5,Math.max(1,Math.ceil(active.length/10)));
+    const used=db.posts.filter(x=>x.chat===c.id&&today(x.created)).length;
+    const alias=id=>c.members.find(m=>m.id===id).alias;
+    if(action==='chat')return{info:c,me:{id:me.id,alias:me.alias,role:me.role,muted:false},editorLimit:lim,postsLeft:Math.max(0,2-used),members:active,
+      requests:me.role==='owner'?c.members.filter(m=>m.status==='pending'):[],
+      messages:c.messages.filter(x=>!x.deleted&&!(me.blocked||[]).includes(x.member)).map(x=>({...x,alias:alias(x.member)})),
+      votes:c.votes.filter(v=>active.some(m=>m.id===v.target)).map(v=>({...v,alias:alias(v.target)}))};
+    if(action==='send'){const body=clean(p.text,1000);if(body)c.messages.push({id:++db.n,member:me.id,body,created:now()})}
+    else if(action==='post'){if(me.role==='member')fail('Таспаға тек админ мен редактор жазады');if(used>=2)fail('Бүгінгі 2 жазба салынып қойды');const body=clean(p.text,500);if(!body)fail('Жазба бос');db.posts.push({id:++db.n,chat:c.id,member:me.id,body,tag:p.tag,created:now()})}
+    else if(action==='leave'){if(me.role==='owner')fail('Админ чаттан шыға алмайды');me.status='left';me.role='member'}
+    else if(action==='report')db.reports.push({id:++db.n,chat:c.id,kind:p.kind,ref:p.ref,reason:clean(p.reason,200),open:true});
+    else if(action==='ballot'){const v=c.votes.find(v=>v.id===p.vote);v.mine=p.yes}
+    else{const t=c.members.find(m=>m.id===p.member);if(!t||t===me)fail('Мүше табылмады');
+      if(action==='block'){if(t.role==='owner')fail('Админді бұғаттай алмайсыз, шағым жіберіңіз');(me.blocked||=[]).push(t.id)}
+      else{if(me.role!=='owner')fail('Бұл тек админге');
+        if(action==='decide')t.status=p.ok?'active':'left';
+        if(action==='role'){if(p.editor&&active.filter(m=>m.role==='editor').length>=lim)fail('Редактор саны шегіне жетті: '+lim);t.role=p.editor?'editor':'member'}
+        if(action==='mute')t.muted=true;
+        if(action==='start_vote'){if(c.votes.some(v=>v.target===t.id))fail('Бұл мүшеге жақында дауыс берілген');const reason=clean(p.reason,200);if(!reason)fail('Себебін жазыңыз');c.votes.push({id:++db.n,target:t.id,reason,ends:new Date(Date.now()+864e5).toISOString()})}}}
+    save();return{};
+  };
+  demo.db=db;demo.save=save;return demo;
+}
+
+/* ---------- Демо: пікір, лайк, хабарлама, іздеу, медиа, сақтау ---------- */
+const files={db:null,mem:{},urls:{},
+  open(){return this.db||=new Promise(ok=>{try{const r=indexedDB.open('terezede',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(e){ok(null)}})},
+  async put(k,v){this.mem[k]=v;const d=await this.open();if(d)d.transaction('f','readwrite').objectStore('f').put(v,k)},
+  async url(k){if(this.urls[k])return this.urls[k];let v=this.mem[k];const d=await this.open();
+    if(!v&&d)v=await new Promise(ok=>{const r=d.transaction('f').objectStore('f').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)});
+    return v?this.urls[k]=URL.createObjectURL(v):''}};
+function demoSocial(core){
+  const db=core.db,save=core.save,fail=m=>{throw new Error(m)},now=()=>new Date().toISOString();
+  db.likes||=[];db.comments||=[];db.saved||=[];db.notifs||=[];db.votes||={};
+  const chat=id=>db.chats.find(c=>c.id===id),verified=()=>!!(db.signed&&db.acc?.phone);
+  const clean=(t,mx)=>{t=String(t??'').trim();if(t.length>mx)fail('Мәтін тым ұзын');if(/(\d[\s\-()]*){10,}/.test(t))fail('Телефон не карта нөмірін жазуға болмайды');return t};
+  const PEOPLE=()=>[...new Set(db.chats.flatMap(c=>c.members.filter(m=>!m.me).map(m=>m.alias)))];
+  function seed(){if(db.seeded||!db.posts.length)return;db.seeded=true;const po=db.posts[0];
+    db.comments.push({id:++db.n,post:po.id,parent:null,name:'Күміс Киік',body:'Мен қатысамын! (мысал пікір)',created:now()});
+    db.notifs.push({id:++db.n,kind:'invite',name:'Алтын Бүркіт',chat:po.chat,title:chat(po.chat).title,created:now(),seen:false},
+      {id:++db.n,kind:'post',name:'Алтын Бүркіт',chat:po.chat,title:chat(po.chat).title,post:po.id,created:now(),seen:false});save()}
+  const liked=(kind,ref)=>db.likes.some(l=>l===kind+ref);
+  async function feed(p={}){const q=(p.q||'').toLowerCase(),tag=(p.tag||'').toLowerCase(),me=verified();
+    const list=db.posts.filter(x=>!x.deleted&&(!p.post||x.id===p.post)&&(!p.saved||db.saved.includes(x.id))
+      &&(!tag||x.tag===tag||x.body.toLowerCase().includes('#'+tag))&&(!q||(x.body+' #'+x.tag+' '+chat(x.chat).title).toLowerCase().includes(q))).reverse();
+    return Promise.all(list.map(async x=>({...x,title:chat(x.chat).title,alias:chat(x.chat).members.find(m=>m.id===x.member).alias,
+      media:await Promise.all((x.media||[]).map(async f=>({url:await files.url(f),video:!f.endsWith('.jpg')}))),
+      likes:liked('post',x.id)?1:0,liked:me&&liked('post',x.id),saved:me&&db.saved.includes(x.id),comments:db.comments.filter(c=>c.post===x.id&&!c.deleted).length,
+      poll:(x.poll||[]).map((text,i)=>({text,votes:db.votes[x.id]===i?1:0,mine:db.votes[x.id]===i}))})))}
+  return async(action,p={})=>{
+    if(action==='nick_free')return{free:!PEOPLE().some(n=>n.toLowerCase()===String(p.nick).trim().toLowerCase())};
+    if(action==='me'){const r=await core(action,p);if(verified())seed();return{...r,unread:verified()?db.notifs.filter(n=>!n.seen).length:0}}
+    if(action==='feed')return feed(p);
+    if(action==='comments')return db.comments.filter(c=>c.post===p.post&&!c.deleted).map(c=>({...c,name:c.mine?db.nick:c.name,likes:liked('comment',c.id)?1:0,liked:liked('comment',c.id)}));
+    if(action==='explore'){const q=String(p.q||'').trim().replace(/^@/,'').toLowerCase(),tags={};
+      db.posts.filter(x=>!x.deleted).forEach(x=>[x.tag,...[...x.body.matchAll(/#([\p{L}\p{N}_]+)/gu)].map(m=>m[1])].filter(Boolean).forEach(t=>tags[t]=(tags[t]||0)+1));
+      return{tags:Object.keys(tags).sort((a,b)=>tags[b]-tags[a]).slice(0,10),
+        chats:q?(await core('chats')).filter(c=>[c.title,c.about,c.topic].join(' ').toLowerCase().includes(q)):[],
+        people:q?[...PEOPLE(),...(verified()?[db.nick]:[])].filter(n=>n.toLowerCase().includes(q)).map(name=>({name,interests:name===db.nick?db.interests||[]:[]})):[],
+        posts:q?await feed(q[0]==='#'?{tag:q.slice(1)}:{q}):[]}}
+    if(action==='report'&&p.kind==='comment'){const c=db.comments.find(c=>c.id===p.ref),po=db.posts.find(x=>x.id===c.post);db.reports.push({id:++db.n,chat:po.chat,kind:'comment',ref:p.ref,reason:p.reason,open:true});save();return{}}
+    if(action==='mod_queue'){const r=await core(action,p);return r.map(x=>{const rp=db.reports.find(y=>y.id===x.id);return rp.kind==='comment'?{...x,content:db.comments.find(c=>c.id===rp.ref)?.body}:x})}
+    if(action==='mod_resolve'){const rp=db.reports.find(y=>y.id===p.report);if(rp.kind!=='comment')return core(action,p);
+      if(p.do!=='dismiss')db.comments.find(c=>c.id===rp.ref).deleted=true;rp.open=false;save();return{}}
+    if(['like','comment','bookmark','vote','notifs','invite','accept','post','upload','set_profile'].includes(action)&&!verified())fail('Алдымен тіркеліңіз');
+    if(action==='set_profile'){const n=String(p.nick||'').trim();if(!n)fail('Никнейм жазу міндетті');if(PEOPLE().some(x=>x.toLowerCase()===n.toLowerCase()))fail('Бұл никнейм бос емес');
+      await core(action,p);db.chats.forEach(c=>c.members.forEach(m=>{if(m.me)m.alias=n}));save();return{}}
+    if(['create','request','comment','post','accept'].includes(action)&&!db.nick)fail('Никнейм жазу міндетті');
+    if(action==='like'){const k=p.kind+p.ref;db.likes=db.likes.includes(k)?db.likes.filter(x=>x!==k):[...db.likes,k]}
+    else if(action==='comment'){const body=clean(p.text,500);if(body){const par=db.comments.find(c=>c.id===p.parent);db.comments.push({id:++db.n,post:p.post,parent:par?par.parent||par.id:null,mine:true,body,created:now()})}}
+    else if(action==='bookmark')db.saved=db.saved.includes(p.post)?db.saved.filter(x=>x!==p.post):[...db.saved,p.post];
+    else if(action==='vote')db.votes[p.post]=p.choice;
+    else if(action==='notifs'){const r=db.notifs.slice().reverse().map(n=>({...n}));db.notifs.forEach(n=>n.seen=true);save();return r}
+    else if(action==='invite'){const c=chat(p.chat),name=String(p.name).trim().replace(/^@/,'').toLowerCase();if(c.members.find(m=>m.me)?.role!=='owner')fail('Бұл тек админге');
+      const who=PEOPLE().find(n=>n.toLowerCase()===name);if(!who)fail('Мүше табылмады');if(c.members.some(m=>m.alias===who&&['active','removed'].includes(m.status)))fail('Бұл адамды шақыруға болмайды');return{}}
+    else if(action==='accept'){const n=db.notifs.find(n=>n.id===p.id),c=chat(n.chat);let m=c.members.find(m=>m.me);if(m?.status==='removed')fail('Сіз бұл чаттан шығарылғансыз');
+      if(!m)c.members.push(m={id:++db.n,role:'member',me:true});m.alias=db.nick;m.status='active';db.notifs=db.notifs.filter(x=>x!==n);save();return{chat:c.id}}
+    else if(action==='upload'){const name=crypto.randomUUID()+'.'+p.ext;await files.put(name,p.blob);return{name}}
+    else if(action==='post'){const c=chat(p.chat),m=c?.members.find(m=>m.me);if(m?.status!=='active')fail('Сіз бұл чаттың мүшесі емессіз');if(m.role==='member')fail('Таспаға тек админ мен редактор жазады');
+      if(db.posts.filter(x=>x.chat===c.id&&new Date(x.created).toDateString()===new Date().toDateString()).length>=2)fail('Бүгінгі 2 жазба салынып қойды');
+      const body=clean(p.text,500),media=p.media||[],poll=(p.poll||[]).map(o=>clean(o,60));if(!body&&(!media.length||poll.length))fail('Жазба бос');if(poll.length===1)fail('Сауалнамада 2–4 жауап болсын');
+      db.posts.push({id:++db.n,chat:c.id,member:m.id,body,tag:p.tag,media,poll,created:now()})}
+    else return core(action,p);
+    save();return{};
+  };
+}
+
+/* ---------- Демо: 5-нұсқа мүмкіндіктері ---------- */
+function demoV5(inner,core){
+  const db=core.db,save=core.save,fail=m=>{throw new Error(m)},now=()=>new Date().toISOString();
+  db.blocked||=[];db.reactions||={};db.pins||=[];db.since||=now();db.privacy||={searchable:true,invitable:true};
+  db.chats.forEach(c=>{c.kind||=c.title==='Ғарыш түні'?'open':'closed';c.rules||=''});
+  const verified=()=>!!(db.signed&&db.acc?.phone),chat=id=>db.chats.find(c=>c.id===id),isBlocked=n=>db.blocked.some(b=>b.name===n);
+  const clean=(t,mx)=>{t=String(t??'').trim();if(t.length>mx)fail('Мәтін тым ұзын');if(/(\d[\s\-()]*){10,}/.test(t))fail('Телефон не карта нөмірін жазуға болмайды');return t};
+  const member=(c,id)=>c.members.find(m=>m.id===id),av=m=>m?.me?db.avatar||'':'';
+  const posts=async(p={})=>{let l=await inner('feed',p);
+    l=l.map(x=>{const c=chat(x.chat),raw=db.posts.find(y=>y.id===x.id),m=member(c,raw.member);return{...x,topic:c.topic,own:!!m.me,avatar:av(m),pinned:db.pins.includes(x.id)}})
+      .filter(x=>!isBlocked(x.alias)&&(!p.topic||x.topic===p.topic)&&(!p.mine||x.own));
+    return l.sort((a,b)=>b.pinned-a.pinned)};
+  return async(action,p={})=>{
+    if(action==='me'){const r=await inner(action,p);
+      if(verified()&&!db.seeded5){db.seeded5=true;db.notifs.push({id:++db.n,kind:'mod',body:'Қош келдіңіз! Ережені сақтаңыз. (мысал)',created:now(),seen:false});save()}
+      return{...r,avatar:verified()?db.avatar||'':'',unread:verified()?db.notifs.filter(n=>!n.seen).length:0}}
+    if(action==='feed')return posts(p);
+    if(action==='comments')return(await inner(action,p)).filter(c=>!isBlocked(c.name)).map(c=>({...c,own:!!c.mine,avatar:c.mine?db.avatar||'':''}));
+    if(action==='chats')return(await inner(action,p)).map(c=>({...c,kind:chat(c.id).kind}));
+    if(action==='explore'){const r=await inner(action,p);return{...r,posts:r.posts.length?(await posts({})).filter(x=>r.posts.some(y=>y.id===x.id)):[],
+      chats:r.chats.map(c=>({...c,kind:chat(c.id).kind})),people:r.people.filter(u=>!isBlocked(u.name)&&(u.name!==db.nick||db.privacy.searchable)).map(u=>u.name===db.nick?{...u,bio:db.bio,avatar:db.avatar}:u)}}
+    if(['profile','react','delmsg','chat_settings','pin','privacy','block_user','unblock','blocked','read'].includes(action)&&!verified())fail('Алдымен тіркеліңіз');
+    if(action==='profile')return{bio:db.bio||'',avatar:db.avatar||'',joined:db.since,...db.privacy,
+      posts:(await posts({mine:true})).length,chats:db.chats.filter(c=>c.members.some(m=>m.me&&m.status==='active')).length,saved:(await posts({saved:true})).length};
+    if(action==='set_profile'){const bio=p.bio===undefined?db.bio:clean(p.bio,160);await inner(action,p);db.bio=bio;if(p.avatar!==undefined)db.avatar=p.avatar;save();return{}}
+    if(action==='privacy'){Object.assign(db.privacy,p);save();return{}}
+    if(action==='blocked')return db.blocked;
+    if(action==='unblock'){db.blocked=db.blocked.filter(b=>b.id!==p.id);save();return{}}
+    if(action==='block_user'){let name,mine=false;
+      for(const c of db.chats){let m;if(p.kind==='member')m=member(c,p.ref);if(p.kind==='message')m=member(c,c.messages.find(x=>x.id===p.ref)?.member);
+        if(p.kind==='post'){const po=db.posts.find(x=>x.id===p.ref&&x.chat===c.id);if(po)m=member(c,po.member)}if(m){name=m.alias;mine=m.me}}
+      if(p.kind==='comment'){const c=db.comments.find(x=>x.id===p.ref);name=c?.name;mine=c?.mine}
+      if(!name||mine)fail('Табылмады');if(!isBlocked(name))db.blocked.push({id:++db.n,name});save();return{}}
+    if(action==='read'){db.notifs.forEach(n=>{if(!p.id||n.id===p.id)n.seen=true});save();return{}}
+    if(action==='notifs')return db.notifs.slice().reverse().map(n=>({...n}));
+    if(action==='pin'){db.pins=db.pins.includes(p.post)?db.pins.filter(x=>x!==p.post):[...db.pins,p.post];save();return{}}
+    if(action==='create'){const r=await inner(action,p);const c=chat(r.chat);c.kind=p.kind==='open'?'open':'closed';c.rules='';save();return r}
+    if(action==='request'){const c=chat(p.chat),r=await inner(action,p);return c.kind==='open'?{joined:true}:r}
+    if(action==='mod_resolve'&&p.do==='warn'){const rp=db.reports.find(y=>y.id===p.report);const text=clean(p.text,300);if(!text)fail('Себебін жазыңыз');
+      db.notifs.push({id:++db.n,kind:'mod',body:text,chat:rp.chat,title:chat(rp.chat).title,created:now(),seen:false});rp.open=false;save();return{}}
+    if(['chat','send','react','delmsg','chat_settings'].includes(action)){
+      const c=chat(p.chat),me=c?.members.find(m=>m.me);if(!verified()||me?.status!=='active')fail('Сіз бұл чаттың мүшесі емессіз');
+      if(action==='chat'){const r=await inner(action,p);
+        const msgs=await Promise.all(r.messages.filter(x=>!isBlocked(x.alias)).map(async x=>{const q=x.reply&&c.messages.find(y=>y.id===x.reply),rm=q&&member(c,q.member);
+          return{...x,avatar:av(member(c,x.member)),image:x.image?await files.url(x.image):'',
+            reply:q?{alias:rm.alias,body:q.deleted||isBlocked(rm.alias)?'…':q.body.slice(0,80)}:null,
+            reactions:Object.entries(db.reactions[x.id]||{}).map(([emoji,n])=>({emoji,n,mine:true}))}}));
+        return{...r,kind:c.kind,rules:c.rules,messages:msgs}}
+      if(action==='send'){const body=clean(p.text,1000);if(body||p.image)c.messages.push({id:++db.n,member:me.id,body,image:p.image||'',reply:c.messages.some(x=>x.id===p.reply)?p.reply:null,created:now()});save();return{}}
+      if(action==='react'){const r=db.reactions[p.id]||={};if(r[p.emoji])delete r[p.emoji];else r[p.emoji]=1;save();return{}}
+      if(action==='delmsg'){const g=c.messages.find(x=>x.id===p.id),t=member(c,g?.member);if(!g||!(t===me||me.role==='owner'||(me.role==='editor'&&t.role==='member')))fail('Рұқсат жоқ');g.deleted=true;save();return{}}
+      if(me.role!=='owner')fail('Бұл тек админге');c.rules=clean(p.rules,600);c.about=clean(p.about,200);c.kind=p.kind==='open'?'open':'closed';save();return{};
+    }
+    return inner(action,p);
+  };
+}
+
+/* ---------- Демо: username, жазылу, repost ---------- */
+function demoV6(inner,core){
+  const db=core.db,save=core.save,fail=m=>{throw new Error(m)},now=()=>new Date().toISOString();
+  db.follows||=[];db.reposts||={};db.notifyOff||=[];db.username||='';
+  const verified=()=>!!(db.signed&&db.acc?.phone),need=()=>{if(!verified())fail('Алдымен тіркеліңіз')};
+  const hash=t=>[...t].reduce((h,c)=>Math.imul(h^c.codePointAt(0),16777619)>>>0,2166136261);
+  const group=k=>k==='reply'?'comment':k==='like_comment'?'like_post':k,shown=n=>n.kind==='mod'||!db.notifyOff.includes(group(n.kind));
+  const decorate=l=>l.map(x=>{const r=db.reposts[x.id];return{...x,reposts:r?1:0,reposted:!!r&&verified(),reposter:r&&verified()?db.nick:'',at:r||x.created}});
+  const order=(l,sort)=>{const score=x=>x.likes+2*x.comments+3*x.reposts;return l.sort((a,b)=>b.pinned-a.pinned||(sort==='top'?score(b)-score(a):0)||String(b.at).localeCompare(String(a.at)))};
+  const names=()=>[...new Set(db.chats.flatMap(c=>c.members.filter(m=>!m.me).map(m=>m.alias)))];
+  const person=async p=>{let name=p.name;
+    if(p.u!==undefined){if(db.username&&p.u.toLowerCase()===db.username)name=db.nick;else fail('Табылмады')}
+    if(p.post){const x=(await inner('feed',{post:p.post}))[0];if(!x)fail('Табылмады');name=x.own?db.nick:x.alias}
+    if(name===undefined)name=db.nick;
+    const me=verified()&&name===db.nick;if(!me&&(!names().includes(name)||db.blocked.some(b=>b.name===name)))fail('Табылмады');return{name,me}};
+  return async(action,p={})=>{
+    if(action==='me'){const r=await inner(action,p);return{...r,username:verified()?db.username:'',unread:verified()?db.notifs.filter(n=>!n.seen&&shown(n)).length:0}}
+    if(action==='notifs')return(await inner(action,p)).filter(shown);
+    if(action==='feed')return order(decorate(await inner(action,p)),p.sort);
+    if(action==='explore'){const r=await inner(action,p),q=String(p.q||'').trim().replace(/^@/,'').toLowerCase();
+      const people=r.people.map(u=>u.name===db.nick?{...u,username:db.username}:u);
+      if(q&&verified()&&db.privacy.searchable&&db.username.includes(q)&&!people.some(u=>u.name===db.nick))people.push({name:db.nick,username:db.username,avatar:db.avatar,bio:db.bio});
+      return{...r,posts:order(decorate(r.posts),'new'),people}}
+    if(action==='profile'){const r=await inner(action,p);return{...r,username:db.username,notify_off:db.notifyOff,followers:0,following:db.follows.length}}
+    if(action==='set_profile'){need();let h;
+      if(p.username!==undefined){h=String(p.username).trim().replace(/^@+/,'').toLowerCase();if(h&&(!/^[a-z][a-z0-9_]{2,19}$/.test(h)||/admin|moderator|support|\d{7,}/.test(h)))fail('Username: 3–20 латын әрпі, сан не _')}
+      await inner(action,p);if(h!==undefined)db.username=h;save();return{}}
+    if(action==='prefs'){need();db.notifyOff=p.off;save();return{}}
+    if(action==='repost'){need();const x=(await inner('feed',{post:p.post}))[0];if(!x||x.own)fail('Бұл жазбаны бөлісуге болмайды');if(!db.nick)fail('Никнейм жазу міндетті');
+      if(db.reposts[p.post])delete db.reposts[p.post];else db.reposts[p.post]=now();save();return{}}
+    if(action==='follow'){need();const t=await person(p);if(t.me)fail('Өзіңізге жазыла алмайсыз');if(!db.nick)fail('Никнейм жазу міндетті');
+      db.follows=db.follows.includes(t.name)?db.follows.filter(n=>n!==t.name):[...db.follows,t.name];save();return{}}
+    if(action==='follows'){const t=await person(p),mine=n=>({name:n,username:'',avatar:''});
+      if(t.me)return p.type==='followers'?[]:db.follows.map(mine);
+      return p.type==='followers'&&db.follows.includes(t.name)&&verified()?[{name:db.nick,username:db.username,avatar:db.avatar}]:[]}
+    if(action==='user'){const t=await person(p),followed=db.follows.includes(t.name);
+      const all=decorate(await inner('feed',{}));
+      return{name:t.name,me:t.me,followed,username:t.me?db.username:'',avatar:t.me?db.avatar||'':'',bio:t.me?db.bio||'':'',
+        followers:t.me?0:+followed,following:t.me?db.follows.length:0,posts:order(all.filter(x=>t.me?x.own||x.reposted:!x.own&&x.alias===t.name).map(x=>({...x,reposter:t.me?x.reposter:''})),'new')}}
+    if(action==='block_user'){const r=await inner(action,p);db.follows=db.follows.filter(n=>!db.blocked.some(b=>b.name===n));save();return r}
+    if(action==='password'){need();if(db.acc.hash!==hash(p.old))fail('Нөмір не құпия сөз қате');db.acc.hash=hash(p.password);save();return{}}
+    if(action==='logout_all')return inner('logout',{});
+    return inner(action,p);
+  };
+}
+
+/* ---------- Нақты дерекқор ---------- */
+async function liveApi(){
+  await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=ok;s.onerror=()=>no(new Error('Байланыс жоқ'));document.head.append(s)});
+  const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  if(!(await sb.auth.getSession()).data.session){const{error}=await sb.auth.signInAnonymously();if(error)throw error}
+  const check=e=>{if(!e)return;const m=e.message;
+    throw new Error(/already.*registered|phone_exists/i.test(m)?'Бұл нөмір тіркелген':/invalid login/i.test(m)?'Нөмір не құпия сөз қате':/expired|invalid.*(otp|token)/i.test(m)?'Код қате не мерзімі өтті':/signups not allowed|user not found/i.test(m)?'Бұл нөмір тіркелмеген':/security purposes|rate limit/i.test(m)?'Сәл баяулатыңыз':m)};
+  const signed={};
+  const rpc=async(action,p={})=>{const{data,error}=await sb.rpc('api',{action,p});check(error);return data};
+  const anon=async()=>check((await sb.auth.signInAnonymously()).error);
+  return async(action,p={})=>{
+    if(action==='send_code'){const phone=p.phone;
+      // тіркелу: қонақ аккаунтына нөмір қосылады; қалпына келтіру: бар аккаунтқа код
+      const{error}=p.mode==='register'?await sb.auth.updateUser({phone}):await sb.auth.signInWithOtp({phone,options:{shouldCreateUser:false}});check(error);return{}}
+    if(action==='verify'){check((await sb.auth.verifyOtp({phone:p.phone,token:p.code,type:p.mode==='register'?'phone_change':'sms'})).error);
+      check((await sb.auth.updateUser({password:p.password})).error);await sb.auth.refreshSession();
+      if(!(await rpc('me')).joined)await rpc('join_site',{adult:p.adult});
+      if(p.mode==='register'&&p.nick)await rpc('set_profile',{nick:p.nick,interests:[]});return{}}
+    if(action==='login'){check((await sb.auth.signInWithPassword({phone:p.phone,password:p.password})).error);return{}}
+    if(action==='logout'){check((await sb.auth.signOut()).error);await anon();return{}}
+    if(action==='password'){const u=(await sb.auth.getSession()).data.session.user;check((await sb.auth.signInWithPassword({phone:'+'+u.phone.replace('+',''),password:p.old})).error);check((await sb.auth.updateUser({password:p.password})).error);return{}}
+    if(action==='logout_all'){check((await sb.auth.signOut({scope:'global'})).error);await anon();return{}}
+    if(action==='upload'&&p.chat){const name=p.chat+'/'+crypto.randomUUID()+'.jpg';check((await sb.storage.from('chat-media').upload(name,p.blob,{contentType:'image/jpeg'})).error);return{name}}
+    if(action==='upload'){const name=crypto.randomUUID()+'.'+p.ext;check((await sb.storage.from('media').upload(name,p.blob,{contentType:p.ext==='jpg'?'image/jpeg':p.blob.type})).error);return{name}}
+    const data=await rpc(action,p);
+    const link=l=>l.forEach(x=>x.media=(x.media||[]).map(f=>({url:sb.storage.from('media').getPublicUrl(f).data.publicUrl,video:!f.endsWith('.jpg')})));
+    if(action==='feed')link(data);if(action==='explore')link(data.posts);if(action==='user')link(data.posts);if(action==='mod_queue')link(data);
+    if(action==='chat')for(const m of data.messages)if(m.image){const k=m.image;if(!signed[k]||signed[k].t<Date.now()){const{data:u}=await sb.storage.from('chat-media').createSignedUrl(k,3600);signed[k]={url:u?.signedUrl||'',t:Date.now()+3e6}}m.image=signed[k].url}
+    if(action==='me'){const u=(await sb.auth.getSession()).data.session?.user;data.phone=data.verified?'+'+u.phone.replace('+',''):null}
+    return data};
+}
+
+/* ---------- Тілдер: кілт қазақша, [орысша, ағылшынша] ---------- */
+const DICT={
+'бөлісті':['поделился','reposted'],
+'Соңғы':['Последние','Latest'],
+'Танымал':['Популярное','Popular'],
+'Жазылушылар':['Подписчики','Followers'],
+'Жазылымдар':['Подписки','Following'],
+'Жазылу':['Подписаться','Follow'],
+'Жазылғансыз':['Вы подписаны','Following'],
+'Профильді бөлісу':['Поделиться профилем','Share profile'],
+'Профильді ашу':['Открыть профиль','Open profile'],
+'сізге жазылды':['подписался на вас','followed you'],
+'жазбаңызды бөлісті':['поделился вашим постом','reposted your post'],
+'Аккаунт':['Аккаунт','Account'],
+'Қауіпсіздік':['Безопасность','Security'],
+'Хабарландыру':['Уведомления','Notifications'],
+'Тіл және көрініс':['Язык и вид','Language and appearance'],
+'қойылмаған':['не задан','not set'],
+'Қазіргі құпия сөз':['Текущий пароль','Current password'],
+'Құпия сөзді өзгерту':['Изменить пароль','Change password'],
+'Құпия сөз өзгертілді':['Пароль изменён','Password changed'],
+'Барлық құрылғыдан шығу':['Выйти на всех устройствах','Log out of all devices'],
+'Ұнатулар':['Лайки','Likes'],
+'Пікірлер мен жауаптар':['Комментарии и ответы','Comments and replies'],
+'Жаңа жазылушылар':['Новые подписчики','New followers'],
+'Чаттағы жаңа жазбалар':['Новые посты в чатах','New posts in chats'],
+'Модератор хабарламасы әрқашан келеді. Телефонға push жіберілмейді.':['Сообщения модератора приходят всегда. Push на телефон не отправляется.','Moderator messages always arrive. No phone push is sent.'],
+'Фото жүктеу':['Загрузить фото','Upload photo'],
+'Камерамен түсіру':['Снять камерой','Take a photo'],
+'Түсіру':['Снять','Capture'],
+'Бұл адамда username жоқ':['У этого пользователя нет username','This user has no username'],
+'Алдымен username қойыңыз':['Сначала задайте username','Set a username first'],
+'Username: 3–20 латын әрпі, сан не _':['Username: 3–20 латинских букв, цифр или _','Username: 3–20 Latin letters, digits or _'],
+'Бұл username бос емес':['Этот username занят','This username is taken'],
+'Бұл жазбаны бөлісуге болмайды':['Этим постом нельзя поделиться','This post cannot be reposted'],
+'Өзіңізге жазыла алмайсыз':['Нельзя подписаться на себя','You cannot follow yourself'],
+'Жаңа хабарландыру':['Новых уведомлений','New notifications'],
+'Білім':['Образование','Education'],
+'Қоғам':['Общество','Society'],
+'Бекітілген жазба':['Закреплённый пост','Pinned post'],
+'Тағы':['Ещё','More'],
+'Ұнату':['Нравится','Like'],
+'Бөлісу':['Поделиться','Share'],
+'Сілтеме көшірілді':['Ссылка скопирована','Link copied'],
+'Өтініш':['Заявка','Request'],
+'Жабық чат':['Закрытый чат','Private chat'],
+'Ашық чат':['Открытый чат','Open chat'],
+'қатысушы':['участников','members'],
+'Артқа':['Назад','Back'],
+'Бұл санатта әзірге жазба жоқ.':['В этой категории пока нет постов.','No posts in this category yet.'],
+'Чат іздеу':['Поиск чата','Search chats'],
+'Танымал чаттар':['Популярные чаты','Popular chats'],
+'Менің чаттарым':['Мои чаты','My chats'],
+'Бәрін оқылды деп белгілеу':['Отметить всё прочитанным','Mark all as read'],
+'Оқылмаған':['Непрочитано','Unread'],
+'Оқылды':['Прочитано','Mark read'],
+'Модератордан хабарлама':['Сообщение от модератора','Message from a moderator'],
+'Хабарландыру жоқ.':['Уведомлений нет.','No notifications.'],
+'Чат ережесі':['Правила чата','Chat rules'],
+'Сурет жіберу':['Отправить фото','Send a photo'],
+'Жазба қосу':['Добавить пост','New post'],
+'Менің жазбаларым':['Мои посты','My posts'],
+'Сақталғандар':['Сохранённое','Saved'],
+'Құпиялылық':['Конфиденциальность','Privacy'],
+'Іздеуде мені көрсету':['Показывать меня в поиске','Show me in search'],
+'Чатқа шақыруға рұқсат':['Разрешить приглашения в чаты','Allow chat invitations'],
+'Бұғатталғандар':['Заблокированные','Blocked'],
+'Бұғаттан шығару':['Разблокировать','Unblock'],
+'Ескерту жіберу':['Отправить предупреждение','Send a warning'],
+'Өзіңіз туралы әзірге жазылмаған.':['О себе пока ничего нет.','No bio yet.'],
+'Тіркелген күні':['Дата регистрации','Joined'],
+'Жарияланым':['Постов','Posts'],
+'Чат':['Чатов','Chats'],
+'Сақталған':['Сохранено','Saved'],
+'Аккаунттан шығу':['Выйти из аккаунта','Log out'],
+'Аватар':['Аватар','Avatar'],
+'Аватарды өшіру':['Удалить аватар','Remove avatar'],
+'Аватар тым үлкен':['Аватар слишком большой','Avatar is too large'],
+'Өзім туралы':['О себе','Bio'],
+'Сақтаудан алып тастау':['Убрать из сохранённых','Remove from saved'],
+'Бекітуден алу':['Открепить','Unpin'],
+'Жазбаны бекіту':['Закрепить пост','Pin post'],
+'Хабарламаны өшіру':['Удалить сообщение','Delete message'],
+'Чат түрі':['Тип чата','Chat type'],
+'Ашық чат: кез келген адам кіреді':['Открытый: вступить может любой','Open: anyone can join'],
+'Жабық чат: админ рұқсатымен':['Закрытый: с разрешения админа','Private: admin approval'],
+'Таспаға салынған жазбаны бәрі көреді.':['Посты в ленте видят все.','Feed posts are visible to everyone.'],
+'Қосымша ереже':['Дополнительные правила','Extra rules'],
+'Қош келдіңіз! Ережені сақтаңыз. (мысал)':['Добро пожаловать! Соблюдайте правила. (пример)','Welcome! Please follow the rules. (sample)'],
+'Модератор ережеге сай емес мазмұныңызға шара қолданды':['Модератор принял меры по вашему контенту, нарушающему правила','A moderator acted on your content that broke the rules'],
+'Іздеу':['Поиск','Search'],
+'Табу':['Найти','Find'],
+'Чат, адам, жазба не #хэштег':['Чат, человек, пост или #хэштег','Chat, person, post or #hashtag'],
+'Тақырыптар':['Темы','Topics'],
+'Танымал хэштегтер':['Популярные хэштеги','Popular hashtags'],
+'Адамдар':['Люди','People'],
+'Жазбалар':['Посты','Posts'],
+'Ештеңе табылмады.':['Ничего не найдено.','Nothing found.'],
+'Пікірлер':['Комментарии','Comments'],
+'Әзірге пікір жоқ.':['Комментариев пока нет.','No comments yet.'],
+'Пікір жазу':['Написать комментарий','Write a comment'],
+'Жауап беру':['Ответить','Reply'],
+'Жауап':['Ответ','Reply'],
+'← Таспа':['← Лента','← Feed'],
+'Хабарландырулар':['Уведомления','Notifications'],
+'жазбаңызға пікір жазды':['прокомментировал(а) ваш пост','commented on your post'],
+'пікіріңізге жауап берді':['ответил(а) на ваш комментарий','replied to your comment'],
+'жазбаңызды ұнатты':['понравился ваш пост','liked your post'],
+'пікіріңізді ұнатты':['понравился ваш комментарий','liked your comment'],
+'сізді чатқа шақырды':['приглашает вас в чат','invited you to a chat'],
+'жаңа жазба жариялады':['опубликовал(а) новый пост','published a new post'],
+'Ашу':['Открыть','Open'],
+'Чатқа шақыру':['Пригласить в чат','Invite to chat'],
+'Шақыру':['Пригласить','Invite'],
+'Шақыру жіберілді':['Приглашение отправлено','Invitation sent'],
+'Бұл адамды шақыруға болмайды':['Этого человека нельзя пригласить','This person cannot be invited'],
+'Сақталған жазбалар':['Сохранённые посты','Saved posts'],
+'Фото':['Фото','Photo'],
+'Видео':['Видео','Video'],
+'Дауыс саны':['Голосов','Votes'],
+'Фото (4-ке дейін) не қысқа видео':['Фото (до 4) или короткое видео','Photos (up to 4) or a short video'],
+'Сауалнама қосу':['Добавить опрос','Add a poll'],
+'Бөтен адамның суретін рұқсатсыз салмаңыз. Видеода түсірілген орын сақталуы мүмкін.':['Не публикуйте чужие фото без разрешения. В видео может сохраняться место съёмки.','Do not post photos of others without permission. Videos may keep the recording location.'],
+'4 фотоға не 1 видеоға дейін':['До 4 фото или 1 видео','Up to 4 photos or 1 video'],
+'Видео: 30 секундқа және 15 МБ-қа дейін (MP4, WebM, MOV)':['Видео: до 30 секунд и 15 МБ (MP4, WebM, MOV)','Video: up to 30 seconds and 15 MB (MP4, WebM, MOV)'],
+'Фотоны ашу мүмкін болмады':['Не удалось открыть фото','Could not open the photo'],
+'Сауалнамада 2–4 жауап болсын':['В опросе должно быть 2–4 ответа','A poll needs 2–4 answers'],
+'Никнейм жазыңыз':['Введите никнейм','Choose a nickname'],
+'Никнейм жазу міндетті':['Никнейм обязателен','A nickname is required'],
+'Бұл никнейм бос емес':['Этот никнейм занят','This nickname is taken'],
+'Никнейм барлық чатта және пікірлерде көрінеді.':['Никнейм виден во всех чатах и комментариях.','Your nickname shows in all chats and comments.'],
+'Мен қатысамын! (мысал пікір)':['Я участвую! (пример комментария)','I am in! (sample comment)'],
+'Телефон нөмірі':['Номер телефона','Phone number'],
+'Код алу':['Получить код','Get code'],
+'SMS кодты жазыңыз':['Введите код из SMS','Enter the SMS code'],
+'Растау':['Подтвердить','Confirm'],
+'Кодты қайта жіберу':['Отправить код ещё раз','Resend code'],
+'Нөмірді толық жазыңыз, мысалы +7 701 123 45 67':['Введите номер полностью, например +7 701 123 45 67','Enter the full number, e.g. +7 701 123 45 67'],
+'Код қате не мерзімі өтті':['Код неверный или устарел','The code is wrong or expired'],
+'Бұл нөмір тіркелген':['Этот номер уже зарегистрирован','This number is already registered'],
+'Бұл нөмір тіркелмеген':['Этот номер не зарегистрирован','This number is not registered'],
+'Нөмір не құпия сөз қате':['Неверный номер или пароль','Wrong number or password'],
+'Демода бір ғана аккаунт ашылады':['В демо можно создать только один аккаунт','The demo allows only one account'],
+'Демо код (SMS жіберілмейді)':['Демо-код (SMS не отправляется)','Demo code (no SMS is sent)'],
+'Құпия сөзді ұмыттым':['Забыл пароль','Forgot password'],
+'Жаңа құпия сөз':['Новый пароль','New password'],
+'Никнейм (міндетті емес)':['Никнейм (необязательно)','Nickname (optional)'],
+'Нөміріңіз басқа қолданушыларға көрсетілмейді.':['Ваш номер не показывается другим пользователям.','Other users never see your number.'],
+'Алдымен тіркеліңіз':['Сначала зарегистрируйтесь','Please sign up first'],
+'Қонақ лентаны оқып, чаттар тізімін көре алады. Чатқа кіру үшін телефон нөмірімен тіркеліңіз.':['Гость может читать ленту и видеть список чатов. Чтобы войти в чат, зарегистрируйтесь по номеру телефона.','Guests can read the feed and see the chat list. To enter a chat, sign up with your phone number.'],
+'Қонақ ретінде кіру':['Войти как гость','Continue as guest'],
+'Басқа мүшелер телефон нөміріңізді көрмейді. Хабарламалар дерекқорда сақталады, шағым түскенде модератор оқи алады.':['Другие не видят ваш номер. Сообщения хранятся в базе, при жалобе их может прочитать модератор.','Others never see your number. Messages are stored, and a moderator can read them when reported.'],
+'Қызығушылықтарым':['Мои интересы','My interests'],
+'Қызығушылықтар көрсетілмеген':['Интересы не указаны','No interests added'],
+'5 тақырыпқа дейін':['До 5 тем','Up to 5 topics'],
+'Терезелер':['Окна','Windows'],
+'Админмін':['Где я админ','I am admin'],
+'Адамға емес, пікірге жауап бер.':['Отвечай на мнение, а не на человека.','Answer the idea, not the person.'],
+'Жеке басқа, ұлтқа, дінге тиіспе.':['Не задевай личность, нацию и религию.','No attacks on people, nationality or religion.'],
+'Жеке деректі сұрама, таратпа.':['Не спрашивай и не распространяй личные данные.','Do not ask for or share personal data.'],
+'Сын айт, бірақ қорлама.':['Критикуй, но не оскорбляй.','Criticise, but never insult.'],
+'Атыңды айтпай-ақ, қызығуың бір адамдарды тап':['Найди людей с общими интересами, не называя имени','Find people who share your interests, without giving your name'],
+'Атыңды, жынысыңды айту міндетті емес. Тақырып таңда, чатқа қосыл, сыпайы сөйлес.':['Имя и пол указывать не нужно. Выбери тему, вступай в чат, общайся вежливо.','No name or gender needed. Pick a topic, join a chat, be kind.'],
+'Басқа мүшелер тек чаттағы атыңды көреді. Хабарламалар дерекқорда сақталады, шағым түскенде модератор оқи алады.':['Другие видят только твоё имя в чате. Сообщения хранятся в базе, при жалобе их может прочитать модератор.','Others see only your chat name. Messages are stored, and a moderator can read them when reported.'],
+'Маған 16 жас толды':['Мне есть 16 лет','I am 16 or older'],
+'Аккаунтсыз бастау':['Начать без аккаунта','Start without account'],
+'Тіркелу':['Регистрация','Sign up'],'Кіру':['Войти','Open'],'Аккаунтқа кіру':['Вход в аккаунт','Log in'],'Шығу':['Выйти','Log out'],
+'Логин':['Логин','Username'],'Құпия сөз':['Пароль','Password'],
+'Логин: 3–20 латын әрпі, сан, _ немесе нүкте':['Логин: 3–20 латинских букв, цифр, _ или точка','Username: 3–20 Latin letters, digits, _ or dot'],
+'Құпия сөз кемінде 8 таңба':['Пароль не короче 8 символов','Password needs at least 8 characters'],
+'Құпия сөзді қалпына келтіру жоқ, жазып алыңыз.':['Восстановления пароля нет, запишите его.','There is no password recovery, so write it down.'],
+'Демо режим: нақты құпия сөзіңізді жазбаңыз.':['Демо-режим: не вводите настоящий пароль.','Demo mode: do not enter a real password.'],
+'Кірсеңіз, аккаунтсыз ашқан терезелеріңіз қолжетімсіз болады.':['После входа окна, открытые без аккаунта, станут недоступны.','After logging in, windows opened without an account are no longer reachable.'],
+'Логин не құпия сөз қате':['Неверный логин или пароль','Wrong username or password'],
+'Бұл логин бос емес':['Этот логин занят','This username is taken'],
+'Қош келдіңіз':['Добро пожаловать','Welcome'],'Аккаунт ашылды':['Аккаунт создан','Account created'],
+'Таспа':['Лента','Feed'],'Чаттар':['Чаты','Chats'],'Профиль':['Профиль','Profile'],'Барлығы':['Все','All'],
+'Чатқа өту':['К чату','Go to chat'],'Шағымдану':['Пожаловаться','Report'],
+'Әзірге жазба жоқ. Чат аш, алғашқы жазбаны өзің сал.':['Пока нет записей. Открой чат и опубликуй первую.','No posts yet. Open a chat and write the first one.'],
+'Чаттарға өту':['К чатам','See chats'],'+ Чат ашу':['+ Создать чат','+ New chat'],
+'Жанып тұрған терезе: соңғы бір сағатта сөйлескен чат.':['Горящее окно: в чате писали за последний час.','A lit window means the chat was active in the last hour.'],
+'мүше':['участников','members'],'Күтуде':['Ожидание','Pending'],'Жабық':['Закрыто','Closed'],'Қосылу':['Вступить','Join'],
+'Сіз':['Вы','You'],'сіз':['вы','you'],'Мүшелер':['Участники','Members'],'Таспаға жазу':['Написать в ленту','Write to feed'],'бүгін қалды':['осталось сегодня','left today'],
+'қосылғысы келеді':['хочет вступить','wants to join'],'Қабылдау':['Принять','Accept'],'Бас тарту':['Отклонить','Decline'],
+'чаттан шығарылсын ба?':['исключить из чата?','remove from the chat?'],'Дауыс беру аяқталатын уақыт':['Голосование до','Vote ends'],
+'Бұл сізге қатысты, дауыс бере алмайсыз.':['Это касается вас, голосовать нельзя.','This is about you, so you cannot vote.'],
+'Иә':['Да','Yes'],'Жоқ':['Нет','No'],'Бірінші болып сәлем де.':['Поздоровайся первым.','Be the first to say hello.'],
+'Хабарлама жазу':['Сообщение','Message'],'Үнсіз режим':['Вы в режиме тишины','You are muted'],'Жіберу':['Отправить','Send'],'Жабу':['Закрыть','Close'],
+'Чат ашу':['Создать чат','New chat'],'Атауы':['Название','Name'],'Тақырыбы':['Тема','Topic'],'Сипаттама (міндетті емес)':['Описание (необязательно)','Description (optional)'],'Кіру сұрағы (міндетті емес)':['Вопрос при вступлении (необязательно)','Entry question (optional)'],'Чатты ашу':['Создать','Create'],
+'Тарих':['История','History'],'Саясат':['Политика','Politics'],'Технология':['Технологии','Technology'],'Ғарыш':['Космос','Space'],'Өнер':['Искусство','Art'],'Кітап':['Книги','Books'],'Спорт':['Спорт','Sport'],'Басқа':['Другое','Other'],
+'талқылау':['обсуждение','discussion'],'жаңалықтар':['новости','news'],'кеңессұрау':['совет','advice'],'Хэштег':['Хэштег','Hashtag'],
+'Неге қосылғыңыз келеді?':['Почему хотите вступить?','Why do you want to join?'],'Өтініш жіберу':['Отправить заявку','Send request'],'Өтініш админге жіберілді':['Заявка отправлена админу','Request sent to the admin'],
+'Дауысыңыз қабылданды':['Голос принят','Vote counted'],'Чатыңдағы жаңалық пен жоба туралы, сыпайы жаз.':['Пиши о новостях и проектах своего чата, вежливо.','Share news and projects from your chat, politely.'],
+'Мәтін':['Текст','Text'],'Салу':['Опубликовать','Publish'],'Таспаға салынды':['Опубликовано','Published'],
+'Редактор шегі':['Лимит редакторов','Editor limit'],'админ':['админ','admin'],'редактор':['редактор','editor'],'Чаттан шығу':['Покинуть чат','Leave chat'],
+'Себебі':['Причина','Reason'],'Қорлау, қорқыту':['Оскорбления, угрозы','Insults, threats'],'Жеке дерек тарату':['Распространение личных данных','Sharing personal data'],'Балаға қауіпті әрекет':['Опасное для ребёнка поведение','Behaviour dangerous to a child'],'Алаяқтық не спам':['Мошенничество или спам','Scam or spam'],
+'Бұғаттау':['Заблокировать','Block'],'Редакторлықты алу':['Снять редактора','Remove editor'],'Редактор ету':['Сделать редактором','Make editor'],'24 сағат үнсіз':['Тишина на 24 часа','Mute 24 hours'],'Шығару себебі':['Причина исключения','Reason for removal'],'Дауысқа салу':['Начать голосование','Start a vote'],
+'Шағым модераторға жіберілді':['Жалоба отправлена модератору','Report sent to the moderator'],'Бұғатталды':['Заблокирован','Blocked'],'24 сағатқа үнсіз':['Тишина на 24 часа','Muted for 24 hours'],'Дауыс беру басталды':['Голосование началось','Vote started'],
+'Профильді өңдеу':['Редактировать профиль','Edit profile'],'Қонақ':['Гость','Guest'],'Никнейм':['Никнейм','Nickname'],'Сақтау':['Сохранить','Save'],'Сақталды':['Сохранено','Saved'],
+'Никнейм жаңадан қосылатын чаттарда көрінеді. Бірдей никнейм арқылы сізді чаттар арасында тануға болады. Бос қалдырсаңыз, әр чатта кездейсоқ ат беріледі.':['Никнейм виден в чатах, куда вы вступите после этого. По одинаковому никнейму вас могут узнать в разных чатах. Если оставить пустым, в каждом чате будет случайное имя.','The nickname shows in chats you join from now on. The same nickname lets people recognise you across chats. Leave it empty to get a random name in each chat.'],
+'Никнейм: 2–20 әріп не сан':['Никнейм: 2–20 букв или цифр','Nickname: 2–20 letters or digits'],
+'Менің терезелерім':['Мои окна','My windows'],'Әзірге жоқ.':['Пока нет.','None yet.'],
+'Шағымдар (модератор)':['Жалобы (модератор)','Reports (moderator)'],'Шағым жоқ.':['Жалоб нет.','No reports.'],'Негізсіз':['Отклонить','Dismiss'],'Өшіру':['Удалить','Delete'],'Чаттан шығару':['Исключить из чата','Remove from chat'],'Сайттан бұғаттау':['Заблокировать на сайте','Ban from site'],
+'Баптаулар':['Настройки','Settings'],'Тіл':['Язык','Language'],'Интерфейс':['Тема','Theme'],'Жүйедегідей':['Как в системе','System'],'Күндізгі':['Светлая','Light'],'Түнгі':['Тёмная','Dark'],'Мәтін өлшемі':['Размер текста','Text size'],'Қалыпты':['Обычный','Normal'],'Үлкен':['Крупный','Large'],'Аккаунт':['Аккаунт','Account'],'Ережелер':['Правила','Rules'],
+'Қосылу мүмкін болмады':['Не удалось подключиться','Could not connect'],'Байланыс жоқ':['Нет связи','No connection'],
+'Сайт 16 жастан бастап':['Сайт с 16 лет','You must be 16 or older'],'Мәтін тым ұзын':['Слишком длинный текст','Text is too long'],'Телефон не карта нөмірін жазуға болмайды':['Нельзя писать номера телефонов и карт','Phone and card numbers are not allowed'],
+'Чат атауын жазыңыз':['Введите название чата','Enter a chat name'],'Чат табылмады':['Чат не найден','Chat not found'],'Сіз бұл чаттан шығарылғансыз':['Вас исключили из этого чата','You were removed from this chat'],'Сіз бұл чаттың мүшесі емессіз':['Вы не участник этого чата','You are not a member of this chat'],
+'Таспаға тек админ мен редактор жазады':['В ленту пишут только админ и редакторы','Only the admin and editors can post'],'Бүгінгі 2 жазба салынып қойды':['Две записи за сегодня уже опубликованы','Both posts for today are used'],'Жазба бос':['Пустая запись','The post is empty'],'Админ чаттан шыға алмайды':['Админ не может покинуть чат','The admin cannot leave'],
+'Мүше табылмады':['Участник не найден','Member not found'],'Админді бұғаттай алмайсыз, шағым жіберіңіз':['Админа нельзя заблокировать, отправьте жалобу','You cannot block the admin; send a report'],'Бұл тек админге':['Только для админа','Admin only'],'Редактор саны шегіне жетті':['Достигнут лимит редакторов','Editor limit reached'],'Бұл мүшеге жақында дауыс берілген':['По этому участнику уже недавно голосовали','There was a recent vote on this member'],'Себебін жазыңыз':['Укажите причину','Give a reason'],
+'Алдымен кіріңіз':['Сначала войдите','Please log in first'],'Бұл аккаунтқа кіру жабық':['Доступ этому аккаунту закрыт','This account is banned'],'Күніне 3 чатқа дейін ашуға болады':['Не больше 3 чатов в день','Up to 3 new chats a day'],'Сәл баяулатыңыз':['Не так быстро','Please slow down'],'Сіз уақытша үнсіз режимдесіз':['Вы временно в режиме тишины','You are muted for now'],'Дауыс беру аяқталды':['Голосование закончено','The vote has ended'],'Өзіңізге қатысты дауыс бере алмайсыз':['Нельзя голосовать о себе','You cannot vote on yourself'],'Табылмады':['Не найдено','Not found'],'Рұқсат жоқ':['Нет доступа','No access'],'Шағым табылмады':['Жалоба не найдена','Report not found'],
+'Демода өтініш бірден қабылданды':['В демо заявка принята сразу','In the demo, requests are accepted at once'],
+'Демо терезе':['Демо-окно','Demo window'],'Ғарыш түні':['Космическая ночь','Space night'],'Өткеннің ізі':['Следы прошлого','Traces of the past'],
+'Админ мүмкіндіктерін сынап көруге арналған мысал чат':['Пример чата, чтобы попробовать функции админа','A sample chat for trying admin tools'],'Жұлдыздар мен планеталар':['Звёзды и планеты','Stars and planets'],'Туған өлке тарихы':['История родного края','Local history'],
+'Сәлем! Бұл мысал хабарлама.':['Привет! Это пример сообщения.','Hi! This is a sample message.'],'Мүшенің атын бассаң, әрекеттер шығады.':['Нажми на имя участника, чтобы увидеть действия.','Tap a member name to see actions.'],'Бүгін қай планетаны талқылаймыз?':['Какую планету обсудим сегодня?','Which planet shall we discuss today?'],
+'Қызық идеялар бөліскім келеді (мысал өтініш)':['Хочу делиться идеями (пример заявки)','I want to share ideas (sample request)'],'Осы аптада Марс туралы талқылау бастаймыз. Қосылыңдар! (мысал жазба)':['На этой неделе обсуждаем Марс. Присоединяйтесь! (пример записи)','This week we discuss Mars. Join us! (sample post)']
+};
+const LANGS={kk:['🇰🇿','Қазақша','kk-KZ'],ru:['🇷🇺','Русский','ru-RU'],en:['🇺🇸','English','en-US']};
+let prefs={lang:'kk',theme:'system',size:'normal'};
+try{Object.assign(prefs,JSON.parse(localStorage.getItem('terezede-prefs')))}catch(e){}
+if(!LANGS[prefs.lang])prefs.lang='kk';
+const T=s=>prefs.lang==='kk'?s:(Object.hasOwn(DICT,s)?DICT[s][prefs.lang==='ru'?0:1]:s);
+const TE=m=>{const[a,...r]=String(m).split(': ');return [T(a),...r].join(': ')};
+// демодағы дайын мысалдар ғана аударылады
+const D=s=>LIVE?s:T(s);
+const hostTheme=document.documentElement.getAttribute('data-theme');
+function applyPrefs(){const r=document.documentElement,t=prefs.theme==='system'?hostTheme:prefs.theme;t?r.setAttribute('data-theme',t):r.removeAttribute('data-theme');r.lang=prefs.lang;document.body.style.zoom=prefs.size==='large'?1.15:1;
+  try{localStorage.setItem('terezede-prefs',JSON.stringify(prefs))}catch(e){}}
+
+/* ---------- Интерфейс ---------- */
+const LIVE=!!(SUPABASE_URL&&SUPABASE_ANON_KEY);
+const CATS=['Технология','Білім','Қоғам','Спорт'],EMOJI=['👍','❤️','😂','😮','😢','🔥'];
+let api,user,view={tab:'feed'},timer,seq=0,last='';
+function toast(m){const t=$('#toast');t.textContent=TE(m);t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,3500)}
+async function call(a,p){try{const r=await api(a,p);if(r?.demo)toast(r.demo);return r}catch(e){toast(e.message);return null}}
+const MONTHS=['қаң','ақп','нау','сәу','мам','мау','шіл','там','қыр','қаз','қар','жел'];
+const day=d=>{const t=new Date(d);return prefs.lang==='kk'?t.getDate()+' '+MONTHS[t.getMonth()]+' '+t.getFullYear():t.toLocaleDateString(LANGS[prefs.lang][2],{day:'numeric',month:'short',year:'numeric'})};
+const when=d=>{const t=new Date(d),two=n=>String(n).padStart(2,'0');return(prefs.lang==='kk'?t.getDate()+' '+MONTHS[t.getMonth()]:t.toLocaleDateString(LANGS[prefs.lang][2],{day:'numeric',month:'short'}))+', '+two(t.getHours())+':'+two(t.getMinutes())};
+const ICON={repost:'<path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4m14-1v1a4 4 0 0 1-4 4H3"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',home:'<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',chat:'<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m16.500 16.500 4 4"/>',bell:'<path d="M6 17V10a6 6 0 0 1 12 0v7l2 1H4zM10 21h4"/>',heart:'<path d="M12 20S4 15 4 9.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.500C20 15 12 20 12 20z"/>',
+  comment:'<path d="M21 12a9 8 0 0 1-13 7l-4 1 1-4a8 8 0 1 1 16-4z"/>',share:'<path d="m13 5 8 7-8 7v-4c-5 0-8 1.500-10 4 0-6 4-10 10-10z"/>',mark:'<path d="M6 3h12v18l-6-4-6 4z"/>',dots:'<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3.500"/>',
+  back:'<path d="M19 12H5m6-6-6 6 6 6"/>',image:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="10" r="1.500"/><path d="m21 16-5-5-8 8"/>',send:'<path d="M4 12 20 4l-5 16-3-7z"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',doc:'<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>',out:'<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>',flag:'<path d="M5 21V4h13l-3 4 3 4H5"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',right:'<path d="m9 6 6 6-6 6"/>'};
+const ico=(n,s=22,fill=false)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+const attrs=d=>Object.entries(d).map(([k,v])=>`data-${k}="${esc(v)}"`).join(' ');
+const btn=(label,act,data={},cls='')=>`<button type="button" class="${cls}" data-act="${act}" ${attrs(data)}>${label}</button>`;
+const tb=(label,act,data,cls)=>btn(T(label),act,data,cls);
+const ib=(icon,label,act,data={},cls='ib',extra='',fill=false)=>`<button type="button" class="${cls}" data-act="${act}" ${attrs(data)} aria-label="${esc(label)}" title="${esc(label)}">${ico(icon,22,fill)}${extra}</button>`;
+function go(v){view=v;last='';if(!v.keepHash&&location.hash)try{history.replaceState(null,'',location.pathname)}catch(e){}scrollTo(0,0);render()}
+const avatar=(name,src,cls='')=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(src||'')?`<img class="ava ${cls}" src="${src}" alt="">`:`<span class="ava ${cls}" aria-hidden="true">${esc([...(String(name||'?'))][0].toUpperCase())}</span>`;
+const rich=t=>esc(t).replace(/(^|\s)#([\p{L}\p{N}_]+)/gu,(m,s,tag)=>`${s}<button type="button" class="tag" data-act="hash" data-tag="${tag}">#${tag}</button>`);
+const rules=own=>`<div class="card">${own?`<p style="white-space:pre-wrap">${esc(D(own))}</p>`:''}${RULES.map((r,i)=>`<div>${i+1}. ${T(r)}</div>`).join('')}</div>`;
+const mask=p=>p.slice(0,2)+' '+p.slice(2,5)+' ••• •• '+p.slice(-2);
+const guest=()=>`<div class="card">${T('Қонақ лентаны оқып, чаттар тізімін көре алады. Чатқа кіру үшін телефон нөмірімен тіркеліңіз.')}<div class="row top8">${tb('Тіркелу','auth',{mode:'register'})}${tb('Аккаунтқа кіру','auth',{mode:'login'},'ghost')}</div></div>`;
+const empty=(t,extra='')=>`<div class="card center mute">${T(t)}${extra}</div>`;
+const chips=(cur,act,list)=>`<div class="chips">${list.map(([v,l])=>btn(esc(l),act,{v},'chip '+(cur===v?'on':''))).join('')}</div>`;
+const catList=()=>[['',T('Барлығы')],...CATS.map(c=>[c,T(c)])];
+
+function postCard(x){const total=x.poll.reduce((s,o)=>s+o.votes,0);
+  return `<article class="card post">${x.pinned?`<div class="pin">📌 ${T('Бекітілген жазба')}</div>`:''}
+  ${x.reposter?`<div class="pin">${ico('repost',14)} ${esc(x.reposter)} · ${T('бөлісті')}</div>`:''}<div class="row nowrap"><button type="button" class="author" data-act="user" data-post="${x.id}">${avatar(x.alias,x.avatar)}<span class="grow"><b>${esc(x.alias)}</b><span class="mute">${esc(D(x.title))} · ${when(x.created)}</span></span></button>${ib('dots',T('Тағы'),'menu',{post:x.id,chat:x.chat,saved:x.saved?1:'',own:x.own?1:'',pinned:x.pinned?1:''})}</div>
+  ${x.body?`<p class="body">${rich(D(x.body))}</p>`:''}
+  ${x.media.length?`<div class="media ${x.media.length>1?'many':''}">${x.media.map(m=>m.video?`<video src="${esc(m.url)}" controls playsinline preload="metadata"></video>`:`<img src="${esc(m.url)}" alt="${T('Фото')}" loading="lazy">`).join('')}</div>`:''}
+  ${x.poll.map((o,i)=>{const pc=total?Math.round(o.votes/total*100):0;return`<button type="button" class="poll ${o.mine?'mine':''}" data-act="pvote" data-post="${x.id}" data-choice="${i}" style="--w:${pc}%"><span>${esc(o.text)}</span><span>${pc}%</span></button>`}).join('')}
+  ${x.poll.length?`<div class="mute">${T('Дауыс саны')}: ${total}</div>`:''}
+  ${x.tag?`<div>${btn('#'+esc(T(x.tag)),'hash',{tag:x.tag},'tag pill')}</div>`:''}
+  <div class="row acts">${ib('heart',T('Ұнату'),'like',{kind:'post',ref:x.id},'ib '+(x.liked?'on':''),`<span>${x.likes}</span>`,x.liked)}${ib('comment',T('Пікірлер'),'thread',{post:x.id},'ib',`<span>${x.comments}</span>`)}${ib('repost','Repost','repost',{post:x.id},'ib '+(x.reposted?'on':''),`<span>${x.reposts||0}</span>`)}${ib('share',T('Бөлісу'),'share',{post:x.id})}<span class="grow"></span>${ib('mark',T('Сақтау'),'save',{post:x.id},'ib '+(x.saved?'on':''),'',x.saved)}</div></article>`}
+const commentHtml=(c,reply)=>`<div class="card ${reply?'reply':''}"><div class="row nowrap">${avatar(c.name,c.avatar,'sm')}<div class="grow"><b>${esc(c.name)}</b><div class="mute">${when(c.created)}</div></div>${c.own?'':ib('dots',T('Тағы'),'cmenu',{id:c.id})}</div><div class="body">${esc(D(c.body))}</div>
+  <div class="row acts">${ib('heart',T('Ұнату'),'like',{kind:'comment',ref:c.id},'ib '+(c.liked?'on':''),`<span>${c.likes}</span>`,c.liked)}${tb('Жауап беру','reply',{id:c.id,name:c.name},'ib')}</div></div>`;
+function chatCard(c){const act=c.status==='active'?tb('Кіру','open',{id:c.id}):c.status==='pending'?`<span class="mute">${T('Күтуде')}</span>`:c.status==='removed'?`<span class="mute">${T('Жабық')}</span>`:c.kind==='open'?tb('Кіру','join_open',{id:c.id}):tb('Өтініш','ask',{id:c.id},'ghost');
+  return`<div class="card row nowrap">${avatar(D(c.title),'','sq')}<div class="grow"><b>${esc(D(c.title))}</b> ${c.kind==='closed'?`<span class="mute" title="${T('Жабық чат')}">${ico('lock',14)}</span>`:''}<div class="clamp">${esc(D(c.about))}</div><div class="mute">${esc(T(c.topic))} · ${c.members} ${T('қатысушы')}</div></div>${act}</div>`}
+const listRow=(icon,label,act,data={},tint='',extra='')=>`<button type="button" class="list" data-act="${act}" ${attrs(data)}><span class="sqi ${tint}">${ico(icon,20)}</span><span class="grow">${T(label)}</span>${extra}${ico('right',18)}</button>`;
+const backHead=(title,act='back',data={},extra='')=>`<div class="row nowrap head">${ib('back',T('Артқа'),act,data)}<h1 class="grow">${title}</h1>${extra}</div>`;
+
+function header(){$('#top').innerHTML=`<div><button type="button" class="brand" data-act="tab" data-tab="feed"><img src="${LOGO}" alt="" width="34">TerezeDe</button><span class="grow"></span>
+  ${user?.joined?ib('search',T('Іздеу'),'tab',{tab:'search'})+ib('bell',T('Хабарландырулар'),'tab',{tab:'notifs'},'ib',user.unread?`<b class="badge">${user.unread}</b>`:''):btn(LANGS[prefs.lang][0]+' '+T('Тіл'),'lang',{},'ghost')}</div>`}
+function navBar(){const cur=view.tab==='chat'?'chats':view.tab;$('#nav').innerHTML=[['feed','Таспа','home'],['chats','Чаттар','chat'],['me','Профиль','user']].map(([k,l,i])=>
+  `<button type="button" data-act="tab" data-tab="${k}" class="${cur===k?'on':''}" ${cur===k?'aria-current="page"':''}><span class="bubble">${ico(i,24)}</span><span>${T(l)}</span></button>`).join('')}
+
+function composer(){
+  const el=$('#composer');let h='',key='';
+  if(view.tab==='chat'&&view.d){const muted=view.d.me.muted;key='c'+view.id+muted+prefs.lang+(view.reply?.id||'')+(view.file?.name||'');
+    h=`${view.reply?`<div class="row nowrap quote"><span class="grow">↩ <b>${esc(view.reply.alias)}</b> ${esc(view.reply.body)}</span>${btn('✕','unreply',{},'ib')}</div>`:''}${view.file?`<div class="row nowrap quote"><span class="grow">🖼 ${esc(view.file.name)}</span>${btn('✕','unfile',{},'ib')}</div>`:''}
+    <form id="send" class="row nowrap"><label class="ib" title="${T('Сурет жіберу')}">${ico('image')}<input id="cf" type="file" accept="image/*" hidden aria-label="${T('Сурет жіберу')}"></label><input id="text" placeholder="${T(muted?'Үнсіз режим':'Хабарлама жазу')}" aria-label="${T('Хабарлама жазу')}" maxlength="1000" autocomplete="off"><button class="ib on" aria-label="${T('Жіберу')}">${ico('send')}</button></form>`}
+  else if(view.tab==='post'){key='p'+view.post+prefs.lang+(view.parent||'');
+    h=`${view.parent?`<div class="row nowrap quote"><span class="grow">↩ <b>${esc(view.replyTo)}</b></span>${btn('✕','unreply',{},'ib')}</div>`:''}<form id="send" class="row nowrap"><input id="text" placeholder="${T('Пікір жазу')}" aria-label="${T('Пікір жазу')}" maxlength="500" autocomplete="off"><button class="ib on" aria-label="${T('Жіберу')}">${ico('send')}</button></form>`}
+  el.hidden=!h;document.body.classList.toggle('typing',!!h);
+  if(el.dataset.key!==key){el.dataset.key=key;el.innerHTML=h;if($('#text'))$('#text').value=view.draft||''}
+}
+
+async function render(){
+  const my=++seq,stale=()=>my!==seq;header();
+  document.body.classList.toggle('welcome',!user.joined);
+  if(!user.joined){$('#nav').hidden=true;$('#composer').hidden=true;$('#fab').hidden=true;paint(`<div class="splash"><img src="${LOGO}" alt="" width="72"><h1 class="hero">${T('Атыңды айтпай-ақ, қызығуың бір адамдарды тап')}</h1></div>
+    <p>${T('Атыңды, жынысыңды айту міндетті емес. Тақырып таңда, чатқа қосыл, сыпайы сөйлес.')}</p>${rules()}
+    <div class="card mute">${T('Басқа мүшелер телефон нөміріңізді көрмейді. Хабарламалар дерекқорда сақталады, шағым түскенде модератор оқи алады.')}</div>
+    <label class="row"><input type="checkbox" id="adult"> ${T('Маған 16 жас толды')}</label>
+    <div class="row">${tb('Тіркелу','auth',{mode:'register'})}${tb('Аккаунтқа кіру','auth',{mode:'login'},'ghost')}${tb('Қонақ ретінде кіру','join',{},'ghost')}</div>`);return}
+  let h='',fab=false;const tab=view.tab;
+  if(tab==='feed'){
+    const [list,chs]=[await call('feed',{topic:view.cat||'',sort:view.sort||'new'}),await call('chats')];if(!list||!chs||stale())return;
+    view.writable=chs.filter(c=>c.status==='active'&&(c.role==='owner'||c.role==='editor'));fab=view.writable.length>0;
+    h=`<h1>${T('Таспа')}</h1><div class="seg">${[['new','Соңғы'],['top','Танымал']].map(([v,l])=>btn(T(l),'sort',{v},(view.sort||'new')===v?'on':'')).join('')}</div>${chips(view.cat||'','cat',catList())}${list.map(postCard).join('')||empty('Бұл санатта әзірге жазба жоқ.')}`;
+  } else if(tab==='chats'){
+    const list=await call('chats');if(!list||stale())return;view.list=list;
+    const q=(view.find||'').toLowerCase(),cat=view.cat||'';
+    const ok=c=>(!cat||c.topic===cat)&&(!q||[D(c.title),D(c.about),T(c.topic)].join(' ').toLowerCase().includes(q));
+    const popular=list.filter(c=>c.status!=='active'&&ok(c)).sort((a,b)=>b.members-a.members).slice(0,20),mine=list.filter(c=>c.status==='active'&&ok(c));
+    h=`<div class="row nowrap head"><h1 class="grow">${T('Чаттар')}</h1>${btn(ico('plus',18)+' '+T('Чат ашу'),'new',{},'mainbtn')}</div>
+    <input id="find" type="search" placeholder="${T('Чат іздеу')}" aria-label="${T('Чат іздеу')}" value="${esc(view.find||'')}">${chips(cat,'cat',catList())}${user.verified?'':guest()}
+    <h2>${T('Танымал чаттар')}</h2>${popular.map(chatCard).join('')||empty('Ештеңе табылмады.')}<h2>${T('Менің чаттарым')}</h2>${mine.map(chatCard).join('')||empty('Әзірге жоқ.')}`;
+  } else if(tab==='search'){
+    const r=await call('explore',{q:view.q||''});if(!r||stale())return;view.list=r.chats;
+    const sec=(t,x)=>x?`<h2>${T(t)}</h2>${x}`:'';
+    h=`${backHead(T('Іздеу'))}<div class="row nowrap"><input id="q" type="search" aria-label="${T('Іздеу')}" placeholder="${T('Чат, адам, жазба не #хэштег')}" value="${esc(view.q||'')}">${tb('Табу','doSearch')}</div>
+    ${sec('Танымал хэштегтер',r.tags.length?`<div class="row">${r.tags.map(t=>btn('#'+esc(T(t)),'hash',{tag:t},'tag pill')).join('')}</div>`:'')}
+    ${sec('Чаттар',r.chats.map(chatCard).join(''))}${sec('Адамдар',r.people.map(personCard).join(''))}${sec('Жазбалар',r.posts.map(postCard).join(''))}
+    ${view.q&&!r.chats.length&&!r.people.length&&!r.posts.length?empty('Ештеңе табылмады.'):''}`;
+  } else if(tab==='post'){
+    const [list,cm]=[await call('feed',{post:view.post}),await call('comments',{post:view.post})];if(!list||!cm||stale())return;
+    h=`${backHead(T('Пікірлер'))}${list.map(postCard).join('')||empty('Табылмады')}`+(cm.filter(c=>!c.parent).map(c=>commentHtml(c)+cm.filter(r=>r.parent===c.id).map(r=>commentHtml(r,true)).join('')).join('')||empty('Әзірге пікір жоқ.'));
+  } else if(tab==='notifs'){
+    const l=await call('notifs');if(!l||stale())return;
+    const NOTE={comment:'жазбаңызға пікір жазды',reply:'пікіріңізге жауап берді',like_post:'жазбаңызды ұнатты',like_comment:'пікіріңізді ұнатты',invite:'сізді чатқа шақырды',post:'жаңа жазба жариялады',follow:'сізге жазылды',repost:'жазбаңызды бөлісті'};
+    const KIND={comment:'comment',reply:'comment',like_post:'heart',like_comment:'heart',follow:'user',repost:'repost',invite:'chat',post:'doc',mod:'flag'},fresh=l.filter(n=>!n.seen).length;
+    h=`${backHead(T('Хабарландырулар'))}${fresh?`<p class="mute">${T('Жаңа хабарландыру')}: ${fresh}</p>`:''}${l.some(n=>!n.seen)?`<p>${tb('Бәрін оқылды деп белгілеу','readall',{},'ghost')}</p>`:''}`+(l.map(n=>`<div class="card note ${n.seen?'':'new'}"><span class="who-note">${avatar(n.kind==='mod'?'M':n.name,'')}<i class="${n.kind.startsWith('like')?'like':''}">${ico(KIND[n.kind]||'bell',12)}</i></span><div class="grow"><div>${n.seen?'':`<span class="dot" title="${T('Оқылмаған')}"></span>`}${n.kind==='mod'?`<b>${T('Модератордан хабарлама')}</b><div class="body">${esc(T(n.body))}</div>`:`<b>${esc(n.name)}</b> ${T(NOTE[n.kind]||'')}`}</div><div class="mute">${esc(D(n.title||''))} ${when(n.created)}</div>
+      <div class="row acts">${n.kind==='invite'?tb('Қабылдау','accept',{id:n.id}):n.kind==='follow'?tb('Профильді ашу','user',{name:n.name},'ghost'):n.post?tb('Ашу','readopen',{id:n.id,post:n.post},'ghost'):''}${n.seen?'':tb('Оқылды','readone',{id:n.id},'ib')}</div></div></div>`).join('')||empty('Хабарландыру жоқ.'));
+  } else if(tab==='chat'){
+    const d=await call('chat',{chat:view.id});if(stale())return;if(!d){view={tab:'chats'};return render()}
+    view.d=d;
+    h=`<div class="row nowrap head chathead">${ib('back',T('Артқа'),'tab',{tab:'chats'})}${avatar(D(d.info.title),'','sq sm')}<div class="grow"><b>${esc(D(d.info.title))}</b><div class="mute">${d.members.length} ${T('қатысушы')} · ${T(d.kind==='open'?'Ашық чат':'Жабық чат')}</div></div>${ib('user',T('Мүшелер'),'members')}${ib('info',T('Чат ережесі'),'info')}</div>
+    ${d.requests.map(r=>`<div class="card"><b>${esc(r.alias)}</b> ${T('қосылғысы келеді')}<div>${esc(D(r.answer))}</div><div class="row top8">${tb('Қабылдау','decide',{member:r.id,ok:1})}${tb('Бас тарту','decide',{member:r.id,ok:''},'ghost')}</div></div>`).join('')}
+    ${d.votes.map(v=>`<div class="card"><b>${esc(v.alias)}</b> ${T('чаттан шығарылсын ба?')}<div>${esc(v.reason)}</div><div class="mute">${T('Дауыс беру аяқталатын уақыт')}: ${when(v.ends)}</div>${v.target===d.me.id?`<div>${T('Бұл сізге қатысты, дауыс бере алмайсыз.')}</div>`:`<div class="row top8">${tb('Иә','ballot',{vote:v.id,yes:1},v.mine===true?'':'ghost')}${tb('Жоқ','ballot',{vote:v.id,yes:''},v.mine===false?'':'ghost')}</div>`}</div>`).join('')}
+    <div class="msgs">${d.messages.map(m=>{const own=m.member===d.me.id;return`<div class="line ${own?'me':''}">${own?'':avatar(m.alias,m.avatar,'sm')}<div class="msg">${own?'':`<b class="who">${esc(m.alias)}</b>`}${m.reply?`<div class="quote"><b>${esc(m.reply.alias)}</b> ${esc(D(m.reply.body))}</div>`:''}${m.image?`<img src="${esc(m.image)}" alt="${T('Фото')}">`:''}${m.body?`<div class="body">${esc(D(m.body))}</div>`:''}
+      <div class="row nowrap meta"><span class="mute grow">${when(m.created)}</span>${ib('dots',T('Тағы'),'mmenu',{id:m.id},'ib tiny')}</div>${m.reactions.length?`<div class="row">${m.reactions.map(r=>btn(r.emoji+' '+r.n,'react',{id:m.id,emoji:r.emoji},'react '+(r.mine?'on':''))).join('')}</div>`:''}</div></div>`}).join('')||empty('Бірінші болып сәлем де.')}</div>`;
+  } else if(tab==='user'){
+    const u=await call('user',view.who);if(stale())return;
+    if(!u){h=backHead(T('Профиль'),'userback')+empty('Табылмады')}else{view.u=u;
+    h=`${backHead(T('Профиль'),'userback')}${identity(u,u.avatar)}${counts(u)}
+      <div class="row top8">${u.me?'':btn(T(u.followed?'Жазылғансыз':'Жазылу'),'follow',{},'grow '+(u.followed?'ghost':''))}${tb('Профильді бөлісу','shareprofile',{},'ghost grow')}</div>
+      <h2>${T('Жазбалар')}</h2>${u.posts.map(postCard).join('')||empty('Әзірге жоқ.')}`}
+  } else { h=await profilePage(stale);if(h===null)return }
+  $('#nav').hidden=false;navBar();composer();$('#fab').hidden=!fab;$('#fab').setAttribute('aria-label',T('Жазба қосу'));
+  paint(h);
+}
+const personCard=u=>`<button type="button" class="list" data-act="user" data-name="${esc(u.name)}">${avatar(u.name,u.avatar)}<span class="grow"><b>${esc(u.name)}</b><span class="mute">${u.username?'@'+esc(u.username)+' ':''}${esc(u.bio||'')}</span></span>${ico('right',18)}</button>`;
+const identity=(u,av)=>`<div class="row nowrap who-am">${avatar(u.name,av,'big')}<div class="grow"><h2>${esc(u.name||T('Никнейм'))}</h2>${u.username?`<div class="handle">@${esc(u.username)}</div>`:''}<div class="body">${u.bio?esc(u.bio):`<span class="mute">${T('Өзіңіз туралы әзірге жазылмаған.')}</span>`}</div></div></div>`;
+const counts=u=>`<div class="row follows">${btn(`<b>${u.followers}</b> ${T('Жазылушылар')}`,'follows',{type:'followers'},'ghost grow')}${btn(`<b>${u.following}</b> ${T('Жазылымдар')}`,'follows',{type:'following'},'ghost grow')}</div>`;
+async function profilePage(stale){
+  const sub=view.sub||'';
+  if(!user.verified){return`<h1>${T('Профиль')}</h1>${guest()}${listRow('gear','Баптаулар','settings')}${listRow('doc','Ережелер','rulesheet')}`}
+  if(sub==='posts'||sub==='saved'){const l=await call('feed',sub==='posts'?{mine:true}:{saved:true});if(!l||stale())return null;
+    return backHead(T(sub==='posts'?'Менің жазбаларым':'Сақталғандар'),'sub',{v:''})+(l.map(postCard).join('')||empty('Әзірге жоқ.'))}
+  if(sub==='chats'){const l=await call('chats');if(!l||stale())return null;view.list=l;return backHead(T('Менің чаттарым'),'sub',{v:''})+(l.filter(c=>c.status==='active').map(chatCard).join('')||empty('Әзірге жоқ.'))}
+  if(sub==='privacy'){const [p,b]=[await call('profile'),await call('blocked')];if(!p||!b||stale())return null;
+    const sw=(k,l)=>`<label class="card row nowrap"><span class="grow">${T(l)}</span><input type="checkbox" data-privacy="${k}" ${p[k]?'checked':''}></label>`;
+    return backHead(T('Құпиялылық'),'sub',{v:''})+`<p class="mute">${T('Нөміріңіз басқа қолданушыларға көрсетілмейді.')} ${esc(mask(user.phone))}</p>${sw('searchable','Іздеуде мені көрсету')}${sw('invitable','Чатқа шақыруға рұқсат')}
+      <h2>${T('Бұғатталғандар')}</h2>${b.map(x=>`<div class="card row nowrap"><b class="grow">${esc(x.name)}</b>${tb('Бұғаттан шығару','unblock',{id:x.id},'ghost')}</div>`).join('')||empty('Әзірге жоқ.')}`}
+  if(sub==='reports'&&user.mod){const q=await call('mod_queue');if(!q||stale())return null;
+    return backHead(T('Шағымдар (модератор)'),'sub',{v:''})+(q.map(r=>`<div class="card"><div class="mute">${esc(D(r.title))} · ${esc(T(r.reason))}</div><p class="body">${esc(D(r.content))}</p>${(r.media||[]).map(m=>`<p><a href="${esc(m.url)}" target="_blank" rel="noopener">${T(m.video?'Видео':'Фото')}</a></p>`).join('')}<div class="row">${[['dismiss','Негізсіз'],['delete','Өшіру'],['remove','Чаттан шығару'],['ban','Сайттан бұғаттау']].map(([k,l])=>tb(l,'resolve',{report:r.id,do:k},'ghost')).join('')}${tb('Ескерту жіберу','warn',{report:r.id},'ghost')}</div></div>`).join('')||empty('Шағым жоқ.'))}
+  const p=await call('profile');if(!p||stale())return null;view.profile=p;
+  return`<h1>${T('Профиль')}</h1>${identity({name:user.nick,username:p.username,bio:p.bio},p.avatar)}<div class="mute">${T('Тіркелген күні')}: ${day(p.joined)}</div>${counts(p)}
+    <div class="row">${(user.interests||[]).map(t=>`<span class="chip">${esc(T(t))}</span>`).join('')}</div>
+    <div class="row top8 actions">${tb('Профильді өңдеу','edit',{},'ghost grow')}${tb('Профильді бөлісу','shareprofile',{},'ghost grow')}</div>
+    <div class="stats">${[['posts','Жарияланым',p.posts],['chats','Чаттар',p.chats],['saved','Сақталған',p.saved]].map(([k,l,n])=>`<button type="button" class="stat ${k}" data-act="sub" data-v="${k}"><b>${n}</b><span>${T(l)}</span></button>`).join('')}</div>
+    ${listRow('doc','Менің жазбаларым','sub',{v:'posts'})}${listRow('mark','Сақталғандар','sub',{v:'saved'},'pink')}${listRow('chat','Менің чаттарым','sub',{v:'chats'},'green')}${listRow('lock','Құпиялылық','sub',{v:'privacy'})}${listRow('gear','Баптаулар','settings',{},'pink')}${user.mod?listRow('flag','Шағымдар (модератор)','sub',{v:'reports'},'green'):''}
+    ${btn(ico('out',18)+' '+T('Аккаунттан шығу'),'logout',{},'wide top8')}`;
+}
+// Өзгеріс болмаса қайта салмаймыз (жазып отырған мәтін жоғалмасын)
+function paint(h){if(h===last)return;const chat=view.tab==='chat',bottom=innerHeight+scrollY>=document.body.scrollHeight-120,first=!last,f=document.activeElement,fid=f?.id==='find'?f.id:null,pos=fid&&f.selectionStart;
+  last=h;$('#app').innerHTML=h;if(fid){const el=$('#'+fid);el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}if(chat&&(first||bottom))scrollTo(0,document.body.scrollHeight)}
+
+function sheet(html){const s=$('#sheet');s.innerHTML=`<div class="card" role="dialog" aria-modal="true">${html}<p>${tb('Жабу','close',{},'ghost wide')}</p></div>`;s.hidden=false}
+const close=()=>{camStop();$('#sheet').hidden=true;$('#sheet').innerHTML=''};
+const opts=(a,cur)=>a.map(t=>`<option value="${esc(t)}" ${t===cur?'selected':''}>${esc(T(t))}</option>`).join('');
+const choice=(act,cur,list)=>`<div class="row">${list.map(([k,l])=>btn(l,act,{v:k},cur===k?'':'ghost')).join('')}</div>`;
+const langChoice=()=>choice('setLang',prefs.lang,Object.entries(LANGS).map(([k,v])=>[k,v[0]+' '+v[1]]));
+function settingsSheet(sec){view.settings=true;view.sec=sec??view.sec??'';if(!user.verified&&view.sec!=='look')view.sec='';
+  const s=view.sec,head=t=>`<div class="row nowrap">${ib('back',T('Артқа'),'section',{v:''})}<h2 class="grow">${T(t)}</h2></div>`;
+  if(s==='account')return sheet(`${head('Аккаунт')}<p>${T('Телефон нөмірі')}: <b>${esc(mask(user.phone))}</b></p><p>Username: <b>${user.username?'@'+esc(user.username):T('қойылмаған')}</b></p>
+    ${listRow('user','Профильді өңдеу','edit')}${listRow('out','Аккаунттан шығу','logout',{},'pink')}`);
+  if(s==='security')return sheet(`${head('Қауіпсіздік')}<label>${T('Қазіргі құпия сөз')}<input id="old" type="password" autocomplete="current-password"></label><label>${T('Жаңа құпия сөз')}<input id="new" type="password" autocomplete="new-password" maxlength="72"></label>${tb('Құпия сөзді өзгерту','password',{},'wide')}
+    <p></p>${listRow('lock','Құпиялылық','privacy')}${listRow('out','Барлық құрылғыдан шығу','logout_all',{},'pink')}`);
+  if(s==='notify'){const off=view.off||[];return sheet(`${head('Хабарландыру')}${[['like_post','Ұнатулар'],['comment','Пікірлер мен жауаптар'],['follow','Жаңа жазылушылар'],['repost','Repost'],['invite','Чатқа шақыру'],['post','Чаттағы жаңа жазбалар']].map(([k,l])=>`<label class="card row nowrap"><span class="grow">${T(l)}</span><input type="checkbox" data-notify="${k}" ${off.includes(k)?'':'checked'}></label>`).join('')}<p class="mute">${T('Модератор хабарламасы әрқашан келеді. Телефонға push жіберілмейді.')}</p>`)}
+  if(s==='look')return sheet(`${head('Тіл және көрініс')}<h3>${T('Тіл')}</h3>${langChoice()}<h3>${T('Интерфейс')}</h3>${choice('setTheme',prefs.theme,[['system',T('Жүйедегідей')],['light','☀️ '+T('Күндізгі')],['dark','🌙 '+T('Түнгі')]])}<h3>${T('Мәтін өлшемі')}</h3>${choice('setSize',prefs.size,[['normal',T('Қалыпты')],['large',T('Үлкен')]])}`);
+  sheet(`<h2>${T('Баптаулар')}</h2>${user.verified?listRow('user','Аккаунт','section',{v:'account'})+listRow('lock','Қауіпсіздік','section',{v:'security'},'pink')+listRow('bell','Хабарландыру','section',{v:'notify'},'green'):''}${listRow('gear','Тіл және көрініс','section',{v:'look'})}<h3>${T('Ережелер')}</h3>${rules()}`)}
+function camStop(){view.cam?.getTracks().forEach(t=>t.stop());view.cam=null;$('#cam')?.remove()}
+async function camera(){camStop();
+  try{view.cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false})}catch(e){return $('#ac').click()}
+  const d=document.createElement('div');d.id='cam';d.innerHTML=`<video autoplay playsinline muted></video><div class="row">${tb('Түсіру','snap')}${tb('Жабу','camclose',{},'ghost')}</div>`;document.body.append(d);d.querySelector('video').srcObject=view.cam}
+function setAvatar(url){view.avatar=url;const el=$('#avprev');if(el)el.innerHTML=avatar(user.nick,url,'big')}
+function authSheet(mode){const title={register:'Тіркелу',login:'Аккаунтқа кіру',reset:'Құпия сөзді ұмыттым'}[mode];
+  sheet(`<h2>${T(title)}</h2><label>${T('Телефон нөмірі')}<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 701 123 45 67" maxlength="20"></label>
+  ${mode==='register'?`<label>${T('Никнейм')}<input id="nick" maxlength="20"></label>`:''}
+  <label>${T(mode==='reset'?'Жаңа құпия сөз':'Құпия сөз')}<input id="pass" type="password" maxlength="72" autocomplete="${mode==='login'?'current-password':'new-password'}"></label>
+  ${mode==='login'?'':`<p class="mute">${T('Құпия сөз кемінде 8 таңба')}. ${T('Нөміріңіз басқа қолданушыларға көрсетілмейді.')}</p>`}${LIVE?'':`<p class="mute">${T('Демо режим: нақты құпия сөзіңізді жазбаңыз.')}</p>`}
+  <div class="row">${tb(mode==='login'?'Кіру':'Код алу',mode==='login'?'doLogin':'sendCode',{mode})}${mode==='login'?tb('Құпия сөзді ұмыттым','auth',{mode:'reset'},'ghost'):''}</div>`)}
+function codeSheet(code){sheet(`<h2>${T('SMS кодты жазыңыз')}</h2><p class="mute">${esc(view.form.phone)}</p>${code?`<div class="card">${T('Демо код (SMS жіберілмейді)')}: <b id="demo">${esc(code)}</b></div>`:''}
+  <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="${T('SMS кодты жазыңыз')}"><p class="row">${tb('Растау','doVerify')}${tb('Кодты қайта жіберу','resend',{},'ghost')}</p>`)}
+function readPhone(){let d=$('#phone').value.replace(/[^\d+]/g,'');if(/^8\d{10}$/.test(d))d='+7'+d.slice(1);if(!/^\+\d{10,15}$/.test(d)){toast('Нөмірді толық жазыңыз, мысалы +7 701 123 45 67');return null}return d}
+function reportSheet(chat,kind,ref){sheet(`<h2>${T('Шағымдану')}</h2><label>${T('Себебі')}<select id="reason">${opts(['Қорлау, қорқыту','Жеке дерек тарату','Балаға қауіпті әрекет','Алаяқтық не спам','Басқа'])}</select></label>${tb('Жіберу','doReport',{chat,kind,ref})}`)}
+function nickSheet(){sheet(`<h2>${T('Никнейм жазыңыз')}</h2><p class="mute">${T('Никнейм барлық чатта және пікірлерде көрінеді.')}</p><input id="nick" maxlength="20" aria-label="${T('Никнейм')}"><p>${tb('Сақтау','saveFirst')}</p>`)}
+function memberSheet(m){const d=view.d,owner=d.me.role==='owner',self=m.id===d.me.id;
+  sheet(`<h2>${esc(m.alias)}</h2>${self?'':`<div class="row">${tb('Шағымдану','report',{chat:view.id,kind:'member',ref:m.id},'ghost')}${tb('Бұғаттау','block',{kind:'member',ref:m.id},'ghost')}
+  ${owner&&m.role!=='owner'?tb(m.role==='editor'?'Редакторлықты алу':'Редактор ету','role',{member:m.id,editor:m.role==='editor'?'':1},'ghost')+tb('24 сағат үнсіз','mute',{member:m.id},'ghost')+`</div><label>${T('Шығару себебі')}<input id="why" maxlength="200"></label><div class="row">`+tb('Дауысқа салу','vote',{member:m.id},'ghost'):''}</div>`}`)}
+function composeSheet(){sheet(`<h2>${T('Жазба қосу')}</h2><label>${T('Чат')}<select id="pc">${view.writable.map(c=>`<option value="${c.id}">${esc(D(c.title))}</option>`).join('')}</select></label>
+  <label>${T('Мәтін')}<textarea id="pt" rows="4" maxlength="500"></textarea></label><label>${T('Хэштег')}<select id="pg">${opts(TAGS)}</select></label>
+  <label>${T('Фото (4-ке дейін) не қысқа видео')}<input id="pf" type="file" multiple accept="image/*,video/mp4,video/webm,video/quicktime"></label><p class="mute">${T('Бөтен адамның суретін рұқсатсыз салмаңыз. Видеода түсірілген орын сақталуы мүмкін.')}</p>
+  <details><summary>${T('Сауалнама қосу')}</summary>${[1,2,3,4].map(i=>`<input class="po top8" maxlength="60" aria-label="${T('Жауап')} ${i}" placeholder="${T('Жауап')} ${i}">`).join('')}</details><p>${tb('Салу','doPost',{},'wide')}</p>`)}
+
+async function shrink(file,max=1280,square=false){const im=await createImageBitmap(file),c=document.createElement('canvas'),g=c.getContext('2d');
+  if(square){const s=Math.min(im.width,im.height);c.width=c.height=max;g.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,max,max);return c.toDataURL('image/jpeg',.75)}
+  const k=Math.min(1,max/Math.max(im.width,im.height));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);g.drawImage(im,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',.8))}
+const duration=file=>new Promise(ok=>{const v=document.createElement('video'),u=URL.createObjectURL(file),end=d=>{URL.revokeObjectURL(u);ok(d)};v.onloadedmetadata=()=>end(v.duration);v.onerror=()=>end(Infinity);v.src=u});
+async function prepare(list){
+  if(!list.length)return[];const vids=list.filter(f=>f.type.startsWith('video/'));
+  if(vids.length?list.length>1:list.length>4)throw new Error('4 фотоға не 1 видеоға дейін');
+  if(vids.length){const f=vids[0],ext={'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'}[f.type];
+    if(!ext||f.size>15728640||!(await duration(f)<=30.5))throw new Error('Видео: 30 секундқа және 15 МБ-қа дейін (MP4, WebM, MOV)');return[{blob:f,ext}]}
+  try{return await Promise.all(list.map(async f=>({blob:await shrink(f),ext:'jpg'})))}catch(e){throw new Error('Фотоны ашу мүмкін болмады')}}
+
+const share=id=>shareLink('#post-'+id);
+function hashView(){let m=location.hash.match(/^#post-(\d+)$/);if(m)return{tab:'post',post:+m[1],keepHash:true};m=location.hash.match(/^#u-([a-z0-9_]{3,20})$/);return m&&{tab:'user',who:{u:m[1]},keepHash:true}}
+async function shareLink(hash){const url=location.href.split('#')[0]+hash;
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{return await navigator.share({url})}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);toast('Сілтеме көшірілді')}catch(e){sheet(`<h2>${T('Бөлісу')}</h2><input readonly value="${esc(url)}" aria-label="${T('Бөлісу')}">`);$('#sheet input').select()}}
+async function relang(){applyPrefs();last='';$('#composer').dataset.key='';await render()}
+
+const NEEDS=['follow','repost','like','save','pvote','reply','join_open','ask','new','open','block','menu_block','react','compose','accept'];
+document.addEventListener('click',async e=>{
+  if(e.target.id==='sheet')return close();
+  const b=e.target.closest('[data-act]');if(!b)return;const x=b.dataset,a=x.act,chat=view.id;
+  const redo=async()=>{const u=await call('me');if(u)user=u;last='';await render()};
+  const done=async(action,p,msg)=>{if(await call(action,p)){close();if(msg)toast(msg);await redo()}};
+  const enter=async msg=>{user=await call('me');close();if(msg)toast(msg);if(user.verified&&!user.nick)setTimeout(nickSheet);
+    go(hashView()||{tab:'feed',form:view.form})};
+  if(user.joined&&!user.verified&&NEEDS.includes(a)){view.adult=true;return authSheet('register')}
+  switch(a){
+    case'tab':close();go({tab:x.tab});break;
+    case'back':go({tab:'feed'});break;
+    case'sub':go({tab:'me',sub:x.v});break;
+    case'cat':view.cat=x.v;last='';render();break;
+    case'close':view.settings=false;close();break;
+    case'join':if(await call('join_site',{adult:$('#adult').checked}))enter();break;
+    case'auth':{if(x.mode==='register'&&!user.joined&&!$('#adult').checked)return toast('Сайт 16 жастан бастап');
+      if(!user.joined&&$('#adult'))view.adult=$('#adult').checked;else if(user.joined)view.adult=true;authSheet(x.mode);break}
+    case'doLogin':{const phone=readPhone();if(!phone)return;b.disabled=true;if(await call('login',{phone,password:$('#pass').value}))await enter('Қош келдіңіз');else b.disabled=false;break}
+    case'sendCode':{const phone=readPhone();if(!phone)return;const password=$('#pass').value;if(password.length<8)return toast('Құпия сөз кемінде 8 таңба');
+      const form={mode:x.mode,phone,password,nick:$('#nick')?.value.trim()||'',adult:view.adult};
+      if(x.mode==='register'){if(!/^[\p{L}\p{N} _.]{2,20}$/u.test(form.nick))return toast('Никнейм: 2–20 әріп не сан');const f=await call('nick_free',{nick:form.nick});if(!f)return;if(!f.free)return toast('Бұл никнейм бос емес')}
+      b.disabled=true;const r=await call('send_code',form);if(r){view.form=form;codeSheet(r.code)}else b.disabled=false;break}
+    case'resend':{const r=await call('send_code',view.form);if(r)codeSheet(r.code);break}
+    case'doVerify':{b.disabled=true;if(await call('verify',{...view.form,code:$('#code').value.trim()}))await enter(view.form?.mode==='reset'?'Сақталды':'Аккаунт ашылды');else b.disabled=false;break}
+    case'logout':if(await call('logout')){user=await call('me');close();go({tab:'feed'})}break;
+    case'lang':sheet(`<h2>${T('Тіл')}</h2>${langChoice()}`);break;
+    case'setLang':prefs.lang=x.v;await relang();view.settings?settingsSheet():close();break;
+    case'setTheme':prefs.theme=x.v;applyPrefs();settingsSheet();break;
+    case'setSize':prefs.size=x.v;applyPrefs();settingsSheet();break;
+    case'settings':{if(user.verified){const p=await call('profile');if(p)view.off=p.notify_off}settingsSheet('');break}
+    case'section':settingsSheet(x.v);break;
+    case'privacy':view.settings=false;close();go({tab:'me',sub:'privacy'});break;
+    case'password':{const password=$('#new').value;if(password.length<8)return toast('Құпия сөз кемінде 8 таңба');done('password',{old:$('#old').value,password},'Құпия сөз өзгертілді');break}
+    case'logout_all':if(await call('logout_all')){user=await call('me');close();go({tab:'feed'})}break;
+    case'sort':view.sort=x.v;last='';render();break;
+    case'repost':done('repost',{post:+x.post});break;
+    case'user':{const who=x.post?{post:+x.post}:{name:x.name};close();go({tab:'user',who,from:view.tab==='user'?view.from:{...view}});break}
+    case'userback':go(view.from||{tab:'feed'});break;
+    case'follow':done('follow',view.who);break;
+    case'follows':{const who=view.tab==='user'?view.who:{},l=await call('follows',{...who,type:x.type});if(l)sheet(`<h2>${T(x.type==='followers'?'Жазылушылар':'Жазылымдар')}</h2>${l.map(personCard).join('')||empty('Әзірге жоқ.')}`);break}
+    case'shareprofile':{const h=view.tab==='user'?view.u.username:view.profile.username;if(!h){toast(view.tab==='user'&&!view.u.me?'Бұл адамда username жоқ':'Алдымен username қойыңыз');break}shareLink('#u-'+h);break}
+    case'rulesheet':sheet(`<h2>${T('Ережелер')}</h2>${rules()}`);break;
+    case'edit':{const p=await call('profile');if(!p)return;view.settings=false;view.profile=p;view.avatar=undefined;sheet(`<h2>${T('Профильді өңдеу')}</h2><h3>${T('Аватар')}</h3><div id="avprev">${avatar(user.nick,p.avatar,'big')}</div><div class="row top8"><label class="chip">${ico('image',18)} ${T('Фото жүктеу')}<input id="af" type="file" accept="image/*" hidden></label>${btn(ico('camera',18)+' '+T('Камерамен түсіру'),'camera',{},'chip')}<input id="ac" type="file" accept="image/*" capture="user" hidden>${tb('Аватарды өшіру','noavatar',{},'chip')}</div>
+      <label>Username<input id="un" maxlength="21" autocapitalize="none" autocomplete="off" placeholder="@terezede" value="${p.username?'@'+esc(p.username):''}"></label>
+      <label>${T('Никнейм')}<input id="nick" maxlength="20" value="${esc(user.nick||'')}"></label><label>${T('Өзім туралы')}<textarea id="bio" maxlength="160">${esc(p.bio)}</textarea></label>
+      <h3>${T('Қызығушылықтарым')}</h3><div class="row">${TOPICS.map(t=>`<label class="chip"><input type="checkbox" name="in" value="${t}" ${user.interests.includes(t)?'checked':''}> ${T(t)}</label>`).join('')}</div><p>${tb('Сақтау','saveProfile',{},'wide')}</p>`);break}
+    case'noavatar':setAvatar('');break;
+    case'camera':camera();break;
+    case'camclose':camStop();break;
+    case'snap':{const v=$('#cam video');if(!v.videoWidth)return;const c=document.createElement('canvas'),m=Math.min(v.videoWidth,v.videoHeight);c.width=c.height=96;c.getContext('2d').drawImage(v,(v.videoWidth-m)/2,(v.videoHeight-m)/2,m,m,0,0,96,96);setAvatar(c.toDataURL('image/jpeg',.75));camStop();break}
+    case'saveProfile':{const av=view.avatar;const p={username:$('#un').value,nick:$('#nick').value.trim(),bio:$('#bio').value,interests:[...document.querySelectorAll('[name=in]:checked')].map(i=>i.value).slice(0,5)};if(av!==undefined)p.avatar=av;done('set_profile',p,'Сақталды');break}
+    case'saveFirst':done('set_profile',{nick:$('#nick').value,interests:user.interests},'Сақталды');break;
+    case'unblock':done('unblock',{id:+x.id});break;
+    case'hash':close();go({tab:'search',q:'#'+x.tag});break;
+    case'doSearch':go({tab:'search',q:$('#q').value.trim()});break;
+    case'thread':close();go({tab:'post',post:+x.post});break;
+    case'like':done('like',{kind:x.kind,ref:+x.ref});break;
+    case'save':done('bookmark',{post:+x.post});break;
+    case'pvote':done('vote',{post:+x.post,choice:+x.choice});break;
+    case'share':close();share(+x.post);break;
+    case'menu':sheet(`${listRow('mark',x.saved?'Сақтаудан алып тастау':'Сақтау','save',{post:x.post})}${listRow('share','Бөлісу','share',{post:x.post})}${x.own?'':listRow('flag','Шағымдану','report',{chat:x.chat,kind:'post',ref:x.post},'pink')+listRow('lock','Бұғаттау','block',{kind:'post',ref:x.post},'pink')}${user.mod?listRow('mark',x.pinned?'Бекітуден алу':'Жазбаны бекіту','pin',{post:x.post},'green'):''}`);break;
+    case'cmenu':sheet(`${listRow('flag','Шағымдану','report',{chat:0,kind:'comment',ref:x.id},'pink')}${listRow('lock','Бұғаттау','block',{kind:'comment',ref:x.id},'pink')}`);break;
+    case'mmenu':{const d=view.d,m=d.messages.find(z=>z.id===+x.id),own=m.member===d.me.id,role=d.members.find(z=>z.id===m.member)?.role,canDel=own||d.me.role==='owner'||(d.me.role==='editor'&&role==='member');
+      sheet(`<div class="row">${EMOJI.map(j=>btn(j,'react',{id:m.id,emoji:j},'ghost')).join('')}</div>${listRow('comment','Жауап беру','msgreply',{id:m.id})}${own?'':listRow('flag','Шағымдану','report',{chat:view.id,kind:'message',ref:m.id},'pink')+listRow('lock','Бұғаттау','block',{kind:'message',ref:m.id},'pink')}${canDel?listRow('out','Хабарламаны өшіру','delmsg',{id:m.id},'pink'):''}`);break}
+    case'react':done('react',{chat,id:+x.id,emoji:x.emoji});break;
+    case'msgreply':{const m=view.d.messages.find(z=>z.id===+x.id);view.reply={id:m.id,alias:m.alias,body:m.body.slice(0,60)};close();composer();$('#text').focus();break}
+    case'unreply':view.reply=view.parent=view.replyTo=null;composer();break;
+    case'unfile':view.file=null;composer();break;
+    case'delmsg':done('delmsg',{chat,id:+x.id});break;
+    case'reply':view.parent=+x.id;view.replyTo=x.name;composer();$('#text')?.focus();break;
+    case'report':reportSheet(x.chat,x.kind,x.ref);break;
+    case'doReport':done('report',{chat:+x.chat,kind:x.kind,ref:+x.ref,reason:$('#reason').value},'Шағым модераторға жіберілді');break;
+    case'block':done('block_user',{kind:x.kind,ref:+x.ref},'Бұғатталды');break;
+    case'pin':done('pin',{post:+x.post});break;
+    case'readone':done('read',{id:+x.id});break;
+    case'readall':done('read',{});break;
+    case'readopen':await call('read',{id:+x.id});user=await call('me');go({tab:'post',post:+x.post});break;
+    case'accept':{const r=await call('accept',{id:+x.id});if(r)go({tab:'chat',id:r.chat});break}
+    case'open':go({tab:'chat',id:+x.id});break;
+    case'join_open':{if(await call('request',{chat:+x.id}))go({tab:'chat',id:+x.id});break}
+    case'ask':{const c=view.list.find(c=>c.id===+x.id);sheet(`<h2>${esc(D(c.title))}</h2><label>${esc(c.question||T('Неге қосылғыңыз келеді?'))}<input id="ans" maxlength="200"></label>${tb('Өтініш жіберу','request',{id:c.id})}`);break}
+    case'request':done('request',{chat:+x.id,answer:$('#ans').value},LIVE?'Өтініш админге жіберілді':'');break;
+    case'new':sheet(`<h2>${T('Чат ашу')}</h2><label>${T('Атауы')}<input id="t" maxlength="40"></label><label>${T('Тақырыбы')}<select id="tp">${opts(TOPICS,'Технология')}</select></label>
+      <label>${T('Чат түрі')}<select id="kd"><option value="open">${T('Ашық чат: кез келген адам кіреді')}</option><option value="closed">${T('Жабық чат: админ рұқсатымен')}</option></select></label>
+      <label>${T('Сипаттама (міндетті емес)')}<textarea id="ab" maxlength="200"></textarea></label><label>${T('Кіру сұрағы (міндетті емес)')}<input id="qu" maxlength="150"></label><p class="mute">${T('Таспаға салынған жазбаны бәрі көреді.')}</p>${tb('Чатты ашу','create')}`);break;
+    case'create':{const r=await call('create',{title:$('#t').value,topic:$('#tp').value,kind:$('#kd').value,about:$('#ab').value,question:$('#qu').value});if(r){close();go({tab:'chat',id:r.chat})}break}
+    case'compose':composeSheet();break;
+    case'doPost':{b.disabled=true;try{const cid=+$('#pc').value,ready=await prepare([...$('#pf').files]),media=[];
+        for(const f of ready){const r=await call('upload',f);if(!r)return b.disabled=false;media.push(r.name)}
+        const poll=[...document.querySelectorAll('.po')].map(i=>i.value.trim()).filter(Boolean);
+        if(await call('post',{chat:cid,text:$('#pt').value,tag:$('#pg').value,media,poll})){close();toast('Таспаға салынды');await redo()}else b.disabled=false
+      }catch(err){toast(err.message);b.disabled=false}break}
+    case'members':{const d=view.d;sheet(`<h2>${T('Мүшелер')} (${d.members.length})</h2><p class="mute">${T('Редактор шегі')}: ${d.editorLimit}</p>${d.members.map(m=>`<div class="row nowrap top8"><span class="grow">${esc(m.alias)} <span class="mute">${m.role==='owner'?T('админ'):m.role==='editor'?T('редактор'):''}</span></span>${m.id===d.me.id?`<span class="mute">${T('сіз')}</span>`:btn(ico('dots'),'member',{member:m.id},'ib')}</div>`).join('')}
+      ${d.me.role==='owner'?`<p>${tb('Чатқа шақыру','invite',{},'ghost wide')}</p>`:`<p>${tb('Чаттан шығу','leave',{},'ghost wide')}</p>`}`);break}
+    case'member':memberSheet(view.d.members.find(m=>m.id===+x.member));break;
+    case'info':{const d=view.d,o=d.me.role==='owner';sheet(`<h2>${T('Чат ережесі')}</h2>${rules(d.rules)}${o?`<label>${T('Қосымша ереже')}<textarea id="cr" maxlength="600">${esc(d.rules)}</textarea></label><label>${T('Сипаттама (міндетті емес)')}<input id="ca" maxlength="200" value="${esc(d.info.about)}"></label><label>${T('Чат түрі')}<select id="ck"><option value="open" ${d.kind==='open'?'selected':''}>${T('Ашық чат')}</option><option value="closed" ${d.kind==='closed'?'selected':''}>${T('Жабық чат')}</option></select></label>${tb('Сақтау','saveChat')}`:''}`);break}
+    case'saveChat':done('chat_settings',{chat,rules:$('#cr').value,about:$('#ca').value,kind:$('#ck').value},'Сақталды');break;
+    case'invite':sheet(`<h2>${T('Чатқа шақыру')}</h2><label>${T('Никнейм')}<input id="who" maxlength="20"></label>${tb('Шақыру','doInvite')}`);break;
+    case'doInvite':done('invite',{chat,name:$('#who').value},'Шақыру жіберілді');break;
+    case'decide':done('decide',{chat,member:+x.member,ok:!!x.ok});break;
+    case'ballot':done('ballot',{chat,vote:+x.vote,yes:!!x.yes},'Дауысыңыз қабылданды');break;
+    case'role':done('role',{chat,member:+x.member,editor:!!x.editor},'Сақталды');break;
+    case'mute':done('mute',{chat,member:+x.member},'24 сағатқа үнсіз');break;
+    case'vote':done('start_vote',{chat,member:+x.member,reason:$('#why').value},'Дауыс беру басталды');break;
+    case'leave':if(await call('leave',{chat})){close();go({tab:'chats'})}break;
+    case'resolve':done('mod_resolve',{report:+x.report,do:x.do});break;
+    case'warn':sheet(`<h2>${T('Ескерту жіберу')}</h2><textarea id="wt" maxlength="300" aria-label="${T('Мәтін')}"></textarea><p>${tb('Жіберу','doWarn',{report:x.report})}</p>`);break;
+    case'doWarn':done('mod_resolve',{report:+x.report,do:'warn',text:$('#wt').value},'Сақталды');break;
+  }
+});
+document.addEventListener('input',e=>{if(e.target.id==='text')view.draft=e.target.value;if(e.target.id==='find'){view.find=e.target.value;render()}});
+document.addEventListener('change',async e=>{const t=e.target;
+  if((t.id==='af'||t.id==='ac')&&t.files[0]){try{setAvatar(await shrink(t.files[0],96,true))}catch(err){toast('Фотоны ашу мүмкін болмады')}}
+  if(t.dataset.notify){const off=new Set(view.off||[]);t.checked?off.delete(t.dataset.notify):off.add(t.dataset.notify);if(await call('prefs',{off:[...off]})){view.off=[...off];user=await call('me');header();toast('Сақталды')}else t.checked=!t.checked}
+  if(t.id==='cf'&&t.files[0]){view.file=t.files[0];composer()}
+  if(t.dataset.privacy){if(!await call('privacy',{[t.dataset.privacy]:t.checked}))t.checked=!t.checked;else toast('Сақталды')}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q')go({tab:'search',q:e.target.value.trim()});if(e.key==='Escape')close()});
+document.addEventListener('submit',async e=>{e.preventDefault();const i=$('#text');if(!i)return;const text=i.value.trim(),sendBtn=e.target.querySelector('button.on');
+  if(!text&&!view.file)return;if(!user.verified){view.adult=true;return authSheet('register')}
+  sendBtn.disabled=true;let ok;
+  if(view.tab==='post')ok=await call('comment',{post:view.post,parent:view.parent,text});
+  else{let image;if(view.file){try{const r=await call('upload',{blob:await shrink(view.file),ext:'jpg',chat:view.id});if(!r)return sendBtn.disabled=false;image=r.name}catch(err){sendBtn.disabled=false;return toast('Фотоны ашу мүмкін болмады')}}
+    ok=await call('send',{chat:view.id,text,image,reply:view.reply?.id})}
+  sendBtn.disabled=false;if(!ok)return;view.draft='';i.value='';view.parent=view.replyTo=view.reply=view.file=null;last='';await render();scrollTo(0,document.body.scrollHeight);$('#text')?.focus()});
+addEventListener('hashchange',()=>{const v=hashView();if(v&&user?.joined)go(v)});
+
+(async()=>{
+  applyPrefs();
+  try{if(LIVE)api=await liveApi();else{const core=demoApi();api=demoV6(demoV5(demoSocial(core),core),core)}
+    user=await api('me');view=hashView()||view;await render()}
+  catch(e){$('#app').textContent=T('Қосылу мүмкін болмады')+': '+TE(e.message);return}
+  setInterval(()=>{if(LIVE&&view.tab==='chat'&&!document.hidden&&$('#sheet').hidden)render()},4000);
+  setInterval(async()=>{if(!LIVE||document.hidden||!user.joined)return;const u=await call('me');if(u){user=u;header()}},20000);
+})();
+</script>
