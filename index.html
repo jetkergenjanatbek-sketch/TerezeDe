@@ -27,6 +27,7 @@ button:disabled{opacity:.5}
 .ib{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:0 8px;border:0;border-radius:12px;background:transparent;color:var(--mute);position:relative;cursor:pointer}
 .ib.on{color:var(--acc)}.ib.tiny{min-height:32px}
 .brand{background:none;border:0;color:var(--ink);font-size:19px;font-weight:800;padding:0}
+.count{background:var(--bad);color:var(--card);border-radius:99px;font-size:13px;line-height:22px;min-width:22px;padding:0 7px;text-align:center}
 .badge{position:absolute;top:4px;right:2px;background:var(--bad);color:var(--card);border-radius:99px;font-size:11px;line-height:16px;min-width:16px;padding:0 4px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 input,select,textarea{font:inherit;font-size:16px;width:100%;min-width:0;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -295,9 +296,11 @@ function demoV5(inner,core){
     if(action==='request'){const c=chat(p.chat),r=await inner(action,p);return c.kind==='open'?{joined:true}:r}
     if(action==='mod_resolve'&&p.do==='warn'){const rp=db.reports.find(y=>y.id===p.report);const text=clean(p.text,300);if(!text)fail('Себебін жазыңыз');
       db.notifs.push({id:++db.n,kind:'mod',body:text,chat:rp.chat,title:chat(rp.chat).title,created:now(),seen:false});rp.open=false;save();return{}}
-    if(['chat','send','react','delmsg','chat_settings'].includes(action)){
+    if(['chat','send','react','delmsg','chat_settings','lock'].includes(action)){
       const c=chat(p.chat),me=c?.members.find(m=>m.me);if(!verified()||me?.status!=='active')fail('Сіз бұл чаттың мүшесі емессіз');
-      if(action==='chat'){const r=await inner(action,p);
+      if(action==='lock'){if(me.role!=='owner')fail('Бұл тек админге');c.locked=!!p.on;save();return{}}
+      if(action==='send'&&c.locked&&me.role==='member')fail('Чатта жазу жабық');
+      if(action==='chat'){const r=await inner(action,p);r.info={...r.info,locked:!!c.locked};
         const msgs=await Promise.all(r.messages.filter(x=>!isBlocked(x.alias)).map(async x=>{const q=x.reply&&c.messages.find(y=>y.id===x.reply),rm=q&&member(c,q.member);
           return{...x,avatar:av(member(c,x.member)),image:x.image?await files.url(x.image):'',
             reply:q?{alias:rm.alias,body:q.deleted||isBlocked(rm.alias)?'…':q.body.slice(0,80)}:null,
@@ -364,7 +367,7 @@ async function liveApi(){
   const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
   if(!(await sb.auth.getSession()).data.session){const{error}=await sb.auth.signInAnonymously();if(error)throw error}
   const check=e=>{if(!e)return;const m=e.message;
-    throw new Error(/already.*registered|phone_exists/i.test(m)?'Бұл нөмір тіркелген':/invalid login/i.test(m)?'Нөмір не құпия сөз қате':/expired|invalid.*(otp|token)/i.test(m)?'Код қате не мерзімі өтті':/signups not allowed|user not found/i.test(m)?'Бұл нөмір тіркелмеген':/security purposes|rate limit/i.test(m)?'Сәл баяулатыңыз':m)};
+    throw new Error(/already.*registered|phone_exists/i.test(m)?'Бұл нөмір тіркелген':/invalid login/i.test(m)?'Нөмір не құпия сөз қате':/expired|invalid.*(otp|token)/i.test(m)?'Код қате не мерзімі өтті':/signups not allowed|user not found/i.test(m)?'Бұл нөмір тіркелмеген':/security purposes|rate limit/i.test(m)?'Сәл баяулатыңыз':/sending.*(otp|sms)|provider|twilio/i.test(m)?'Бұл нөмірге код жіберілмеді. Сынақ кезінде тек тест нөмірлері істейді':/failed to fetch|load failed|network/i.test(m)?'Интернетке қосылу жоқ':/[\u0400-\u04FF]/.test(m)?m:'Қате шықты, қайта көріңіз')};
   const signed={};
   const rpc=async(action,p={})=>{const{data,error}=await sb.rpc('api',{action,p});check(error);return data};
   const anon=async()=>check((await sb.auth.signInAnonymously()).error);
@@ -392,6 +395,12 @@ async function liveApi(){
 
 /* ---------- Тілдер: кілт қазақша, [орысша, ағылшынша] ---------- */
 const DICT={
+'🔒 Жазуды жабу':['🔒 Закрыть чат для сообщений','🔒 Stop messages'],'🔓 Жазуды ашу':['🔓 Открыть чат для сообщений','🔓 Allow messages'],
+'Админ жазуды уақытша жапты':['Админ временно закрыл чат','The admin has paused messages'],'Чатта жазу жабық':['В чате нельзя писать','Messages are turned off'],
+'Чатта жазу жабылды':['Чат закрыт для сообщений','Messages turned off'],'Чатта жазу ашылды':['Чат открыт для сообщений','Messages turned on'],
+'чатта хабарлама жазды':['написал(а) в чате','sent a chat message'],'Чат хабарламалары':['Сообщения в чатах','Chat messages'],
+'Бұл нөмірге код жіберілмеді. Сынақ кезінде тек тест нөмірлері істейді':['Код на этот номер не отправлен. В тестовом режиме работают только тестовые номера','No code was sent to this number. Only test numbers work during testing'],
+'Интернетке қосылу жоқ':['Нет подключения к интернету','No internet connection'],'Қате шықты, қайта көріңіз':['Произошла ошибка, попробуйте ещё раз','Something went wrong, please try again'],
 'бөлісті':['поделился','reposted'],
 'Соңғы':['Последние','Latest'],
 'Танымал':['Популярное','Popular'],
@@ -662,7 +671,7 @@ function postCard(x){const total=x.poll.reduce((s,o)=>s+o.votes,0);
 const commentHtml=(c,reply)=>`<div class="card ${reply?'reply':''}"><div class="row nowrap">${avatar(c.name,c.avatar,'sm')}<div class="grow"><b>${esc(c.name)}</b><div class="mute">${when(c.created)}</div></div>${c.own?'':ib('dots',T('Тағы'),'cmenu',{id:c.id})}</div><div class="body">${esc(D(c.body))}</div>
   <div class="row acts">${ib('heart',T('Ұнату'),'like',{kind:'comment',ref:c.id},'ib '+(c.liked?'on':''),`<span>${c.likes}</span>`,c.liked)}${tb('Жауап беру','reply',{id:c.id,name:c.name},'ib')}</div></div>`;
 function chatCard(c){const act=c.status==='active'?tb('Кіру','open',{id:c.id}):c.status==='pending'?`<span class="mute">${T('Күтуде')}</span>`:c.status==='removed'?`<span class="mute">${T('Жабық')}</span>`:c.kind==='open'?tb('Кіру','join_open',{id:c.id}):tb('Өтініш','ask',{id:c.id},'ghost');
-  return`<div class="card row nowrap">${avatar(D(c.title),'','sq')}<div class="grow"><b>${esc(D(c.title))}</b> ${c.kind==='closed'?`<span class="mute" title="${T('Жабық чат')}">${ico('lock',14)}</span>`:''}<div class="clamp">${esc(D(c.about))}</div><div class="mute">${esc(T(c.topic))} · ${c.members} ${T('қатысушы')}</div></div>${act}</div>`}
+  return`<div class="card row nowrap">${avatar(D(c.title),'','sq')}<div class="grow"><b>${esc(D(c.title))}</b> ${c.kind==='closed'?`<span class="mute" title="${T('Жабық чат')}">${ico('lock',14)}</span>`:''}<div class="clamp">${esc(D(c.about))}</div><div class="mute">${esc(T(c.topic))} · ${c.members} ${T('қатысушы')}</div></div>${c.unread?`<b class="count" title="${T('Оқылмаған')}">${c.unread>99?'99+':c.unread}</b>`:''}${act}</div>`}
 const listRow=(icon,label,act,data={},tint='',extra='')=>`<button type="button" class="list" data-act="${act}" ${attrs(data)}><span class="sqi ${tint}">${ico(icon,20)}</span><span class="grow">${T(label)}</span>${extra}${ico('right',18)}</button>`;
 const backHead=(title,act='back',data={},extra='')=>`<div class="row nowrap head">${ib('back',T('Артқа'),act,data)}<h1 class="grow">${title}</h1>${extra}</div>`;
 
@@ -673,9 +682,9 @@ function navBar(){const cur=view.tab==='chat'?'chats':view.tab;$('#nav').innerHT
 
 function composer(){
   const el=$('#composer');let h='',key='';
-  if(view.tab==='chat'&&view.d){const muted=view.d.me.muted;key='c'+view.id+muted+prefs.lang+(view.reply?.id||'')+(view.file?.name||'');
-    h=`${view.reply?`<div class="row nowrap quote"><span class="grow">↩ <b>${esc(view.reply.alias)}</b> ${esc(view.reply.body)}</span>${btn('✕','unreply',{},'ib')}</div>`:''}${view.file?`<div class="row nowrap quote"><span class="grow">🖼 ${esc(view.file.name)}</span>${btn('✕','unfile',{},'ib')}</div>`:''}
-    <form id="send" class="row nowrap"><label class="ib" title="${T('Сурет жіберу')}">${ico('image')}<input id="cf" type="file" accept="image/*" hidden aria-label="${T('Сурет жіберу')}"></label><input id="text" placeholder="${T(muted?'Үнсіз режим':'Хабарлама жазу')}" aria-label="${T('Хабарлама жазу')}" maxlength="1000" autocomplete="off"><button class="ib on" aria-label="${T('Жіберу')}">${ico('send')}</button></form>`}
+  if(view.tab==='chat'&&view.d){const locked=!!view.d.info.locked,role=view.d.me.role,closed=locked&&role==='member',muted=view.d.me.muted||closed;key='c'+view.id+muted+locked+role+prefs.lang+(view.reply?.id||'')+(view.file?.name||'');
+    h=`${role==='owner'?tb(locked?'🔓 Жазуды ашу':'🔒 Жазуды жабу','lock',{on:locked?'':1},'ghost wide'):closed?`<div class="mute">🔒 ${T('Админ жазуды уақытша жапты')}</div>`:''}${view.reply?`<div class="row nowrap quote"><span class="grow">↩ <b>${esc(view.reply.alias)}</b> ${esc(view.reply.body)}</span>${btn('✕','unreply',{},'ib')}</div>`:''}${view.file?`<div class="row nowrap quote"><span class="grow">🖼 ${esc(view.file.name)}</span>${btn('✕','unfile',{},'ib')}</div>`:''}
+    <form id="send" class="row nowrap"><label class="ib" title="${T('Сурет жіберу')}">${ico('image')}<input id="cf" type="file" accept="image/*" hidden ${closed?'disabled':''} aria-label="${T('Сурет жіберу')}"></label><input id="text" ${closed?'disabled':''} placeholder="${T(closed?'Чатта жазу жабық':muted?'Үнсіз режим':'Хабарлама жазу')}" aria-label="${T('Хабарлама жазу')}" maxlength="1000" autocomplete="off"><button class="ib on" ${closed?'disabled':''} aria-label="${T('Жіберу')}">${ico('send')}</button></form>`}
   else if(view.tab==='post'){key='p'+view.post+prefs.lang+(view.parent||'');
     h=`${view.parent?`<div class="row nowrap quote"><span class="grow">↩ <b>${esc(view.replyTo)}</b></span>${btn('✕','unreply',{},'ib')}</div>`:''}<form id="send" class="row nowrap"><input id="text" placeholder="${T('Пікір жазу')}" aria-label="${T('Пікір жазу')}" maxlength="500" autocomplete="off"><button class="ib on" aria-label="${T('Жіберу')}">${ico('send')}</button></form>`}
   el.hidden=!h;document.body.classList.toggle('typing',!!h);
@@ -716,10 +725,10 @@ async function render(){
     h=`${backHead(T('Пікірлер'))}${list.map(postCard).join('')||empty('Табылмады')}`+(cm.filter(c=>!c.parent).map(c=>commentHtml(c)+cm.filter(r=>r.parent===c.id).map(r=>commentHtml(r,true)).join('')).join('')||empty('Әзірге пікір жоқ.'));
   } else if(tab==='notifs'){
     const l=await call('notifs');if(!l||stale())return;
-    const NOTE={comment:'жазбаңызға пікір жазды',reply:'пікіріңізге жауап берді',like_post:'жазбаңызды ұнатты',like_comment:'пікіріңізді ұнатты',invite:'сізді чатқа шақырды',post:'жаңа жазба жариялады',follow:'сізге жазылды',repost:'жазбаңызды бөлісті'};
-    const KIND={comment:'comment',reply:'comment',like_post:'heart',like_comment:'heart',follow:'user',repost:'repost',invite:'chat',post:'doc',mod:'flag'},fresh=l.filter(n=>!n.seen).length;
+    const NOTE={comment:'жазбаңызға пікір жазды',reply:'пікіріңізге жауап берді',like_post:'жазбаңызды ұнатты',like_comment:'пікіріңізді ұнатты',invite:'сізді чатқа шақырды',post:'жаңа жазба жариялады',follow:'сізге жазылды',repost:'жазбаңызды бөлісті',message:'чатта хабарлама жазды'};
+    const KIND={comment:'comment',reply:'comment',like_post:'heart',like_comment:'heart',follow:'user',repost:'repost',message:'chat',invite:'chat',post:'doc',mod:'flag'},fresh=l.filter(n=>!n.seen).length;
     h=`${backHead(T('Хабарландырулар'))}${fresh?`<p class="mute">${T('Жаңа хабарландыру')}: ${fresh}</p>`:''}${l.some(n=>!n.seen)?`<p>${tb('Бәрін оқылды деп белгілеу','readall',{},'ghost')}</p>`:''}`+(l.map(n=>`<div class="card note ${n.seen?'':'new'}"><span class="who-note">${avatar(n.kind==='mod'?'M':n.name,'')}<i class="${n.kind.startsWith('like')?'like':''}">${ico(KIND[n.kind]||'bell',12)}</i></span><div class="grow"><div>${n.seen?'':`<span class="dot" title="${T('Оқылмаған')}"></span>`}${n.kind==='mod'?`<b>${T('Модератордан хабарлама')}</b><div class="body">${esc(T(n.body))}</div>`:`<b>${esc(n.name)}</b> ${T(NOTE[n.kind]||'')}`}</div><div class="mute">${esc(D(n.title||''))} ${when(n.created)}</div>
-      <div class="row acts">${n.kind==='invite'?tb('Қабылдау','accept',{id:n.id}):n.kind==='follow'?tb('Профильді ашу','user',{name:n.name},'ghost'):n.post?tb('Ашу','readopen',{id:n.id,post:n.post},'ghost'):''}${n.seen?'':tb('Оқылды','readone',{id:n.id},'ib')}</div></div></div>`).join('')||empty('Хабарландыру жоқ.'));
+      <div class="row acts">${n.kind==='invite'?tb('Қабылдау','accept',{id:n.id}):n.kind==='follow'?tb('Профильді ашу','user',{name:n.name},'ghost'):n.kind==='message'?tb('Ашу','open',{id:n.chat},'ghost'):n.post?tb('Ашу','readopen',{id:n.id,post:n.post},'ghost'):''}${n.seen?'':tb('Оқылды','readone',{id:n.id},'ib')}</div></div></div>`).join('')||empty('Хабарландыру жоқ.'));
   } else if(tab==='chat'){
     const d=await call('chat',{chat:view.id});if(stale())return;if(!d){view={tab:'chats'};return render()}
     view.d=d;
@@ -777,9 +786,9 @@ function settingsSheet(sec){view.settings=true;view.sec=sec??view.sec??'';if(!us
     ${listRow('user','Профильді өңдеу','edit')}${listRow('out','Аккаунттан шығу','logout',{},'pink')}`);
   if(s==='security')return sheet(`${head('Қауіпсіздік')}<label>${T('Қазіргі құпия сөз')}<input id="old" type="password" autocomplete="current-password"></label><label>${T('Жаңа құпия сөз')}<input id="new" type="password" autocomplete="new-password" maxlength="72"></label>${tb('Құпия сөзді өзгерту','password',{},'wide')}
     <p></p>${listRow('lock','Құпиялылық','privacy')}${listRow('out','Барлық құрылғыдан шығу','logout_all',{},'pink')}`);
-  if(s==='notify'){const off=view.off||[];return sheet(`${head('Хабарландыру')}${[['like_post','Ұнатулар'],['comment','Пікірлер мен жауаптар'],['follow','Жаңа жазылушылар'],['repost','Repost'],['invite','Чатқа шақыру'],['post','Чаттағы жаңа жазбалар']].map(([k,l])=>`<label class="card row nowrap"><span class="grow">${T(l)}</span><input type="checkbox" data-notify="${k}" ${off.includes(k)?'':'checked'}></label>`).join('')}<p class="mute">${T('Модератор хабарламасы әрқашан келеді. Телефонға push жіберілмейді.')}</p>`)}
+  if(s==='notify'){const off=view.off||[];return sheet(`${head('Хабарландыру')}${[['like_post','Ұнатулар'],['comment','Пікірлер мен жауаптар'],['follow','Жаңа жазылушылар'],['repost','Repost'],['invite','Чатқа шақыру'],['post','Чаттағы жаңа жазбалар'],['message','Чат хабарламалары']].map(([k,l])=>`<label class="card row nowrap"><span class="grow">${T(l)}</span><input type="checkbox" data-notify="${k}" ${off.includes(k)?'':'checked'}></label>`).join('')}<p class="mute">${T('Модератор хабарламасы әрқашан келеді. Телефонға push жіберілмейді.')}</p>`)}
   if(s==='look')return sheet(`${head('Тіл және көрініс')}<h3>${T('Тіл')}</h3>${langChoice()}<h3>${T('Интерфейс')}</h3>${choice('setTheme',prefs.theme,[['system',T('Жүйедегідей')],['light','☀️ '+T('Күндізгі')],['dark','🌙 '+T('Түнгі')]])}<h3>${T('Мәтін өлшемі')}</h3>${choice('setSize',prefs.size,[['normal',T('Қалыпты')],['large',T('Үлкен')]])}`);
-  sheet(`<h2>${T('Баптаулар')}</h2>${user.verified?listRow('user','Аккаунт','section',{v:'account'})+listRow('lock','Қауіпсіздік','section',{v:'security'},'pink')+listRow('bell','Хабарландыру','section',{v:'notify'},'green'):''}${listRow('gear','Тіл және көрініс','section',{v:'look'})}<h3>${T('Ережелер')}</h3>${rules()}`)}
+  sheet(`<h2>${T('Баптаулар')}</h2>${user.verified?listRow('user','Аккаунт','section',{v:'account'})+listRow('lock','Қауіпсіздік','section',{v:'security'},'pink')+listRow('bell','Хабарландыру','section',{v:'notify'},'green'):''}${user.verified?listRow('lock','Бұғатталғандар','privacy'):''}${listRow('gear','Тіл және көрініс','section',{v:'look'})}<h3>${T('Ережелер')}</h3>${rules()}`)}
 function camStop(){view.cam?.getTracks().forEach(t=>t.stop());view.cam=null;$('#cam')?.remove()}
 async function camera(){camStop();
   try{view.cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false})}catch(e){return $('#ac').click()}
@@ -897,7 +906,8 @@ document.addEventListener('click',async e=>{
     case'reply':view.parent=+x.id;view.replyTo=x.name;composer();$('#text')?.focus();break;
     case'report':reportSheet(x.chat,x.kind,x.ref);break;
     case'doReport':done('report',{chat:+x.chat,kind:x.kind,ref:+x.ref,reason:$('#reason').value},'Шағым модераторға жіберілді');break;
-    case'block':done('block_user',{kind:x.kind,ref:+x.ref},'Бұғатталды');break;
+    case'block':{if(!await call('block_user',{kind:x.kind,ref:+x.ref}))break;close();await redo();
+      const z=(await call('blocked'))?.at(-1);if(z)sheet(`<h2>${T('Бұғатталды')}</h2><p><b>${esc(z.name)}</b></p>${tb('Бұғаттан шығару','unblock',{id:z.id},'wide')}`);break}
     case'pin':done('pin',{post:+x.post});break;
     case'readone':done('read',{id:+x.id});break;
     case'readall':done('read',{});break;
@@ -926,6 +936,7 @@ document.addEventListener('click',async e=>{
     case'doInvite':done('invite',{chat,name:$('#who').value},'Шақыру жіберілді');break;
     case'decide':done('decide',{chat,member:+x.member,ok:!!x.ok});break;
     case'ballot':done('ballot',{chat,vote:+x.vote,yes:!!x.yes},'Дауысыңыз қабылданды');break;
+    case'lock':done('lock',{chat,on:!!x.on},x.on?'Чатта жазу жабылды':'Чатта жазу ашылды');break;
     case'role':done('role',{chat,member:+x.member,editor:!!x.editor},'Сақталды');break;
     case'mute':done('mute',{chat,member:+x.member},'24 сағатқа үнсіз');break;
     case'vote':done('start_vote',{chat,member:+x.member,reason:$('#why').value},'Дауыс беру басталды');break;
