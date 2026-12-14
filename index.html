@@ -623,7 +623,10 @@ const LIVE=!!(SUPABASE_URL&&SUPABASE_ANON_KEY);
 const CATS=['Технология','Білім','Қоғам','Спорт'],EMOJI=['👍','❤️','😂','😮','😢','🔥'];
 let api,user,view={tab:'feed'},timer,seq=0,last='';
 function toast(m){const t=$('#toast');t.textContent=TE(m);t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,3500)}
-async function call(a,p){try{const r=await api(a,p);if(r?.demo)toast(r.demo);return r}catch(e){toast(e.message);return null}}
+// Бұрын ашылған бет бірден көрсетіледі, жаңасы артынан келеді
+const pages=new Map(),READS=['me','feed','chats','explore','comments','notifs','chat','user','profile','blocked','mod_queue','follows'],busy=new Set();
+const pageKey=()=>JSON.stringify([view.tab,view.sub,view.cat,view.sort,view.post,view.who,view.q,prefs.lang]);
+async function call(a,p){if(!READS.includes(a))pages.clear();try{const r=await api(a,p);if(r?.demo)toast(r.demo);return r}catch(e){toast(e.message);return null}}
 const MONTHS=['қаң','ақп','нау','сәу','мам','мау','шіл','там','қыр','қаз','қар','жел'];
 const day=d=>{const t=new Date(d);return prefs.lang==='kk'?t.getDate()+' '+MONTHS[t.getMonth()]+' '+t.getFullYear():t.toLocaleDateString(LANGS[prefs.lang][2],{day:'numeric',month:'short',year:'numeric'})};
 const when=d=>{const t=new Date(d),two=n=>String(n).padStart(2,'0');return(prefs.lang==='kk'?t.getDate()+' '+MONTHS[t.getMonth()]:t.toLocaleDateString(LANGS[prefs.lang][2],{day:'numeric',month:'short'}))+', '+two(t.getHours())+':'+two(t.getMinutes())};
@@ -687,9 +690,10 @@ async function render(){
     <div class="card mute">${T('Басқа мүшелер телефон нөміріңізді көрмейді. Хабарламалар дерекқорда сақталады, шағым түскенде модератор оқи алады.')}</div>
     <label class="row"><input type="checkbox" id="adult"> ${T('Маған 16 жас толды')}</label>
     <div class="row">${tb('Тіркелу','auth',{mode:'register'})}${tb('Аккаунтқа кіру','auth',{mode:'login'},'ghost')}${tb('Қонақ ретінде кіру','join',{},'ghost')}</div>`);return}
-  let h='',fab=false;const tab=view.tab;
+  let h='',fab=false;const tab=view.tab,cacheKey=pageKey();
+  if(!last&&tab!=='chat'&&pages.has(cacheKey)){$('#nav').hidden=false;navBar();composer();$('#fab').hidden=true;$('#app').innerHTML=pages.get(cacheKey)}
   if(tab==='feed'){
-    const [list,chs]=[await call('feed',{topic:view.cat||'',sort:view.sort||'new'}),await call('chats')];if(!list||!chs||stale())return;
+    const [list,chs]=await Promise.all([call('feed',{topic:view.cat||'',sort:view.sort||'new'}),call('chats')]);if(!list||!chs||stale())return;
     view.writable=chs.filter(c=>c.status==='active'&&(c.role==='owner'||c.role==='editor'));fab=view.writable.length>0;
     h=`<h1>${T('Таспа')}</h1><div class="seg">${[['new','Соңғы'],['top','Танымал']].map(([v,l])=>btn(T(l),'sort',{v},(view.sort||'new')===v?'on':'')).join('')}</div>${chips(view.cat||'','cat',catList())}${list.map(postCard).join('')||empty('Бұл санатта әзірге жазба жоқ.')}`;
   } else if(tab==='chats'){
@@ -708,7 +712,7 @@ async function render(){
     ${sec('Чаттар',r.chats.map(chatCard).join(''))}${sec('Адамдар',r.people.map(personCard).join(''))}${sec('Жазбалар',r.posts.map(postCard).join(''))}
     ${view.q&&!r.chats.length&&!r.people.length&&!r.posts.length?empty('Ештеңе табылмады.'):''}`;
   } else if(tab==='post'){
-    const [list,cm]=[await call('feed',{post:view.post}),await call('comments',{post:view.post})];if(!list||!cm||stale())return;
+    const [list,cm]=await Promise.all([call('feed',{post:view.post}),call('comments',{post:view.post})]);if(!list||!cm||stale())return;
     h=`${backHead(T('Пікірлер'))}${list.map(postCard).join('')||empty('Табылмады')}`+(cm.filter(c=>!c.parent).map(c=>commentHtml(c)+cm.filter(r=>r.parent===c.id).map(r=>commentHtml(r,true)).join('')).join('')||empty('Әзірге пікір жоқ.'));
   } else if(tab==='notifs'){
     const l=await call('notifs');if(!l||stale())return;
@@ -732,6 +736,7 @@ async function render(){
       <h2>${T('Жазбалар')}</h2>${u.posts.map(postCard).join('')||empty('Әзірге жоқ.')}`}
   } else { h=await profilePage(stale);if(h===null)return }
   $('#nav').hidden=false;navBar();composer();$('#fab').hidden=!fab;$('#fab').setAttribute('aria-label',T('Жазба қосу'));
+  if(tab!=='chat')pages.set(cacheKey,h);
   paint(h);
 }
 const personCard=u=>`<button type="button" class="list" data-act="user" data-name="${esc(u.name)}">${avatar(u.name,u.avatar)}<span class="grow"><b>${esc(u.name)}</b><span class="mute">${u.username?'@'+esc(u.username)+' ':''}${esc(u.bio||'')}</span></span>${ico('right',18)}</button>`;
@@ -874,7 +879,9 @@ document.addEventListener('click',async e=>{
     case'hash':close();go({tab:'search',q:'#'+x.tag});break;
     case'doSearch':go({tab:'search',q:$('#q').value.trim()});break;
     case'thread':close();go({tab:'post',post:+x.post});break;
-    case'like':done('like',{kind:x.kind,ref:+x.ref});break;
+    case'like':{const k=x.kind+x.ref;if(busy.has(k))break;busy.add(k);
+      const on=b.classList.toggle('on'),n=b.querySelector('span');b.setAttribute('aria-pressed',on);if(n)n.textContent=Math.max(0,+n.textContent+(on?1:-1));
+      await call('like',{kind:x.kind,ref:+x.ref});await redo();busy.delete(k);break}
     case'save':done('bookmark',{post:+x.post});break;
     case'pvote':done('vote',{post:+x.post,choice:+x.choice});break;
     case'share':close();share(+x.post);break;
