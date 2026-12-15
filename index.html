@@ -395,6 +395,7 @@ async function liveApi(){
 
 /* ---------- Тілдер: кілт қазақша, [орысша, ағылшынша] ---------- */
 const DICT={
+'Басқа чаттар':['Другие чаты','Other chats'],
 '🔒 Жазуды жабу':['🔒 Закрыть чат для сообщений','🔒 Stop messages'],'🔓 Жазуды ашу':['🔓 Открыть чат для сообщений','🔓 Allow messages'],
 'Админ жазуды уақытша жапты':['Админ временно закрыл чат','The admin has paused messages'],'Чатта жазу жабық':['В чате нельзя писать','Messages are turned off'],
 'Чатта жазу жабылды':['Чат закрыт для сообщений','Messages turned off'],'Чатта жазу ашылды':['Чат открыт для сообщений','Messages turned on'],
@@ -670,6 +671,9 @@ function postCard(x){const total=x.poll.reduce((s,o)=>s+o.votes,0);
   <div class="row acts">${ib('heart',T('Ұнату'),'like',{kind:'post',ref:x.id},'ib '+(x.liked?'on':''),`<span>${x.likes}</span>`,x.liked)}${ib('comment',T('Пікірлер'),'thread',{post:x.id},'ib',`<span>${x.comments}</span>`)}${ib('repost','Repost','repost',{post:x.id},'ib '+(x.reposted?'on':''),`<span>${x.reposts||0}</span>`)}${ib('share',T('Бөлісу'),'share',{post:x.id})}<span class="grow"></span>${ib('mark',T('Сақтау'),'save',{post:x.id},'ib '+(x.saved?'on':''),'',x.saved)}</div></article>`}
 const commentHtml=(c,reply)=>`<div class="card ${reply?'reply':''}"><div class="row nowrap">${avatar(c.name,c.avatar,'sm')}<div class="grow"><b>${esc(c.name)}</b><div class="mute">${when(c.created)}</div></div>${c.own?'':ib('dots',T('Тағы'),'cmenu',{id:c.id})}</div><div class="body">${esc(D(c.body))}</div>
   <div class="row acts">${ib('heart',T('Ұнату'),'like',{kind:'comment',ref:c.id},'ib '+(c.liked?'on':''),`<span>${c.likes}</span>`,c.liked)}${tb('Жауап беру','reply',{id:c.id,name:c.name},'ib')}</div></div>`;
+const words=t=>String(t||'').toLowerCase().replace(/[#@.,!?«»"()]/g,' ').split(/\s+/).filter(Boolean);
+const stem=w=>w.length>4?w.slice(0,w.length-2):w;
+const fuzzy=(q,text)=>{const hay=words(text);return words(q).every(w=>hay.some(h=>h.startsWith(stem(w))||w.startsWith(stem(h))&&h.length>2))};
 function chatCard(c){const act=c.status==='active'?tb('Кіру','open',{id:c.id}):c.status==='pending'?`<span class="mute">${T('Күтуде')}</span>`:c.status==='removed'?`<span class="mute">${T('Жабық')}</span>`:c.kind==='open'?tb('Кіру','join_open',{id:c.id}):tb('Өтініш','ask',{id:c.id},'ghost');
   return`<div class="card row nowrap">${avatar(D(c.title),'','sq')}<div class="grow"><b>${esc(D(c.title))}</b> ${c.kind==='closed'?`<span class="mute" title="${T('Жабық чат')}">${ico('lock',14)}</span>`:''}<div class="clamp">${esc(D(c.about))}</div><div class="mute">${esc(T(c.topic))} · ${c.members} ${T('қатысушы')}</div></div>${c.unread?`<b class="count" title="${T('Оқылмаған')}">${c.unread>99?'99+':c.unread}</b>`:''}${act}</div>`}
 const listRow=(icon,label,act,data={},tint='',extra='')=>`<button type="button" class="list" data-act="${act}" ${attrs(data)}><span class="sqi ${tint}">${ico(icon,20)}</span><span class="grow">${T(label)}</span>${extra}${ico('right',18)}</button>`;
@@ -707,14 +711,15 @@ async function render(){
     h=`<h1>${T('Таспа')}</h1><div class="seg">${[['new','Соңғы'],['top','Танымал']].map(([v,l])=>btn(T(l),'sort',{v},(view.sort||'new')===v?'on':'')).join('')}</div>${chips(view.cat||'','cat',catList())}${list.map(postCard).join('')||empty('Бұл санатта әзірге жазба жоқ.')}`;
   } else if(tab==='chats'){
     const list=await call('chats');if(!list||stale())return;view.list=list;
-    const q=(view.find||'').toLowerCase(),cat=view.cat||'';
-    const ok=c=>(!cat||c.topic===cat)&&(!q||[D(c.title),D(c.about),T(c.topic)].join(' ').toLowerCase().includes(q));
-    const popular=list.filter(c=>c.status!=='active'&&ok(c)).sort((a,b)=>b.members-a.members).slice(0,20),mine=list.filter(c=>c.status==='active'&&ok(c));
+    const q=(view.find||'').trim(),cat=view.cat||'';
+    const ok=c=>(!cat||c.topic===cat)&&(!q||fuzzy(q,[D(c.title),D(c.about),T(c.topic),c.topic].join(' ')));
+    const popular=list.filter(c=>c.status!=='active'&&ok(c)).sort((a,b)=>b.members-a.members).slice(0,10),mine=list.filter(c=>c.status==='active'&&ok(c));
     h=`<div class="row nowrap head"><h1 class="grow">${T('Чаттар')}</h1>${btn(ico('plus',18)+' '+T('Чат ашу'),'new',{},'mainbtn')}</div>
     <input id="find" type="search" placeholder="${T('Чат іздеу')}" aria-label="${T('Чат іздеу')}" value="${esc(view.find||'')}">${chips(cat,'cat',catList())}${user.verified?'':guest()}
-    <h2>${T('Танымал чаттар')}</h2>${popular.map(chatCard).join('')||empty('Ештеңе табылмады.')}<h2>${T('Менің чаттарым')}</h2>${mine.map(chatCard).join('')||empty('Әзірге жоқ.')}`;
+    ${mine.length||!popular.length?`<h2>${T('Менің чаттарым')}</h2>${mine.map(chatCard).join('')||empty(q?'Ештеңе табылмады.':'Әзірге жоқ.')}`:''}${popular.length?`<h2>${T(q?'Басқа чаттар':'Танымал чаттар')}</h2>${popular.map(chatCard).join('')}`:''}`;
   } else if(tab==='search'){
-    const r=await call('explore',{q:view.q||''});if(!r||stale())return;view.list=r.chats;
+    const raw=(view.q||'').trim(),one=/^#[^\s]+$/.test(raw),[r,all]=await Promise.all([call('explore',{q:one?raw:raw.replace(/#/g,' ').trim()}),raw?call('chats'):[]]);if(!r||stale())return;
+    if(raw&&all){const seen=new Set(r.chats.map(c=>c.id));r.chats=[...r.chats,...all.filter(c=>!seen.has(c.id)&&fuzzy(raw,[D(c.title),D(c.about),T(c.topic),c.topic].join(' ')))]}view.list=r.chats;
     const sec=(t,x)=>x?`<h2>${T(t)}</h2>${x}`:'';
     h=`${backHead(T('Іздеу'))}<div class="row nowrap"><input id="q" type="search" aria-label="${T('Іздеу')}" placeholder="${T('Чат, адам, жазба не #хэштег')}" value="${esc(view.q||'')}">${tb('Табу','doSearch')}</div>
     ${sec('Танымал хэштегтер',r.tags.length?`<div class="row">${r.tags.map(t=>btn('#'+esc(T(t)),'hash',{tag:t},'tag pill')).join('')}</div>`:'')}
@@ -768,7 +773,7 @@ async function profilePage(stale){
     <div class="row">${(user.interests||[]).map(t=>`<span class="chip">${esc(T(t))}</span>`).join('')}</div>
     <div class="row top8 actions">${tb('Профильді өңдеу','edit',{},'ghost grow')}${tb('Профильді бөлісу','shareprofile',{},'ghost grow')}</div>
     <div class="stats">${[['posts','Жарияланым',p.posts],['chats','Чаттар',p.chats],['saved','Сақталған',p.saved]].map(([k,l,n])=>`<button type="button" class="stat ${k}" data-act="sub" data-v="${k}"><b>${n}</b><span>${T(l)}</span></button>`).join('')}</div>
-    ${listRow('doc','Менің жазбаларым','sub',{v:'posts'})}${listRow('mark','Сақталғандар','sub',{v:'saved'},'pink')}${listRow('chat','Менің чаттарым','sub',{v:'chats'},'green')}${listRow('lock','Құпиялылық','sub',{v:'privacy'})}${listRow('gear','Баптаулар','settings',{},'pink')}${user.mod?listRow('flag','Шағымдар (модератор)','sub',{v:'reports'},'green'):''}
+    ${listRow('doc','Менің жазбаларым','sub',{v:'posts'})}${listRow('mark','Сақталғандар','sub',{v:'saved'},'pink')}${listRow('chat','Менің чаттарым','sub',{v:'chats'},'green')}${listRow('lock','Құпиялылық','sub',{v:'privacy'})}${listRow('lock','Бұғатталғандар','sub',{v:'privacy'},'pink')}${listRow('gear','Баптаулар','settings',{},'pink')}${user.mod?listRow('flag','Шағымдар (модератор)','sub',{v:'reports'},'green'):''}
     ${btn(ico('out',18)+' '+T('Аккаунттан шығу'),'logout',{},'wide top8')}`;
 }
 // Өзгеріс болмаса қайта салмаймыз (жазып отырған мәтін жоғалмасын)
