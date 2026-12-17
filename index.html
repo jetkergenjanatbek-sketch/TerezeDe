@@ -61,6 +61,9 @@ label{display:block;font-weight:600;margin:10px 0}label.row{display:flex}label.i
 .quote{border-left:3px solid var(--acc);padding:2px 8px;font-size:13px;color:var(--mute);margin:4px 0}
 .react{min-height:30px;padding:0 8px;background:var(--card);color:var(--ink);border-color:var(--line);margin-bottom:6px}.react.on{border-color:var(--acc);background:var(--soft)}
 .who-am{align-items:flex-start;margin-bottom:8px}.who-am h2{margin:0}
+.ighead{display:flex;align-items:center;gap:14px;margin:2px 0 12px}.ighead h2{margin:0 0 8px 2px;font-size:19px;overflow-wrap:anywhere}
+.igstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.igstats>*{display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:0;margin:0;min-height:0;color:var(--ink);font:inherit;text-align:center;box-shadow:none}.igstats button{cursor:pointer}.igstats b{font-size:20px;line-height:1.15}.igstats span{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.igbio{margin:0 0 10px}.igbio .body{margin-top:2px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .stat{flex-direction:row;align-items:center;justify-content:center;gap:10px;border:0;background:var(--soft);color:var(--ink);padding:16px 12px;border-radius:18px;font-size:12px}.stat b{font-size:24px}.stat.chats{background:var(--pink)}.stat.saved{background:var(--green)}
 .list{width:100%;justify-content:flex-start;text-align:left;gap:12px;background:var(--card);color:var(--ink);border-color:var(--line);border-radius:18px;padding:10px 14px;margin-bottom:10px;box-shadow:var(--shadow)}
@@ -462,7 +465,7 @@ const DICT={
 'Жазылымдар':['Подписки','Following'],
 'Жазылу':['Подписаться','Follow'],
 'Жазылғансыз':['Вы подписаны','Following'],
-'Профильді бөлісу':['Поделиться профилем','Share profile'],'Мәзір':['Меню','Menu'],'QR код':['QR-код','QR code'],'Сайтқа кіру үшін сканерлеңіз':['Отсканируйте, чтобы открыть сайт','Scan to open the site'],'Суретті басып тұрып сақтауға болады':['Нажмите и удерживайте, чтобы сохранить','Press and hold to save the image'],'Сілтемені бөлісу':['Поделиться ссылкой','Share link'],
+'Профильді бөлісу':['Поделиться','Share profile'],'Мәзір':['Меню','Menu'],'QR код':['QR-код','QR code'],'Сайтқа кіру үшін сканерлеңіз':['Отсканируйте, чтобы открыть сайт','Scan to open the site'],'Суретті басып тұрып сақтауға болады':['Нажмите и удерживайте, чтобы сохранить','Press and hold to save the image'],'Сілтемені бөлісу':['Поделиться ссылкой','Share link'],
 'Профильді ашу':['Открыть профиль','Open profile'],
 'сізге жазылды':['подписался на вас','followed you'],
 'жазбаңызды бөлісті':['поделился вашим постом','reposted your post'],
@@ -651,7 +654,7 @@ const DICT={
 'Себебі':['Причина','Reason'],'Қорлау, қорқыту':['Оскорбления, угрозы','Insults, threats'],'Жеке дерек тарату':['Распространение личных данных','Sharing personal data'],'Балаға қауіпті әрекет':['Опасное для ребёнка поведение','Behaviour dangerous to a child'],'Алаяқтық не спам':['Мошенничество или спам','Scam or spam'],
 'Бұғаттау':['Заблокировать','Block'],'Редакторлықты алу':['Снять редактора','Remove editor'],'Редактор ету':['Сделать редактором','Make editor'],'24 сағат үнсіз':['Тишина на 24 часа','Mute 24 hours'],'Шығару себебі':['Причина исключения','Reason for removal'],'Дауысқа салу':['Начать голосование','Start a vote'],
 'Шағым модераторға жіберілді':['Жалоба отправлена модератору','Report sent to the moderator'],'Бұғатталды':['Заблокирован','Blocked'],'24 сағатқа үнсіз':['Тишина на 24 часа','Muted for 24 hours'],'Дауыс беру басталды':['Голосование началось','Vote started'],
-'Профильді өңдеу':['Редактировать профиль','Edit profile'],'Қонақ':['Гость','Guest'],'Никнейм':['Никнейм','Nickname'],'Сақтау':['Сохранить','Save'],'Сақталды':['Сохранено','Saved'],
+'Профильді өңдеу':['Изменить','Edit profile'],'Қонақ':['Гость','Guest'],'Никнейм':['Никнейм','Nickname'],'Сақтау':['Сохранить','Save'],'Сақталды':['Сохранено','Saved'],
 'Никнейм жаңадан қосылатын чаттарда көрінеді. Бірдей никнейм арқылы сізді чаттар арасында тануға болады. Бос қалдырсаңыз, әр чатта кездейсоқ ат беріледі.':['Никнейм виден в чатах, куда вы вступите после этого. По одинаковому никнейму вас могут узнать в разных чатах. Если оставить пустым, в каждом чате будет случайное имя.','The nickname shows in chats you join from now on. The same nickname lets people recognise you across chats. Leave it empty to get a random name in each chat.'],
 'Никнейм: 2–20 әріп не сан':['Никнейм: 2–20 букв или цифр','Nickname: 2–20 letters or digits'],
 'Менің терезелерім':['Мои окна','My windows'],'Әзірге жоқ.':['Пока нет.','None yet.'],
@@ -813,7 +816,7 @@ async function render(){
   } else if(tab==='user'){
     const u=await call('user',view.who);if(stale())return;
     if(!u){h=backHead(T('Профиль'),'userback')+empty('Табылмады')}else{view.u=u;
-    h=`${backHead(T('Профиль'),'userback')}${identity(u,u.avatar)}${counts(u)}
+    h=`${backHead(T('Профиль'),'userback')}${igHead(u,u.avatar,u.posts.length,false)}
       <div class="row top8">${u.me?'':btn(T(u.followed?'Жазылғансыз':'Жазылу'),'follow',{},'grow '+(u.followed?'ghost':''))}${u.dm_ok?btn('💬 '+T('Хат жазу'),'dmstart',{},'grow'):''}${tb('Профильді бөлісу','shareprofile',{},'ghost grow')}</div>
       <h2>${T('Жазбалар')}</h2>${u.posts.map(postCard).join('')||empty('Әзірге жоқ.')}`}
   } else { h=await profilePage(stale);if(h===null)return }
@@ -823,6 +826,7 @@ async function render(){
 }
 const personCard=u=>`<button type="button" class="list" data-act="user" data-name="${esc(u.name)}">${avatar(u.name,u.avatar)}<span class="grow"><b>${esc(u.name)}</b><span class="mute">${u.username?'@'+esc(u.username)+' ':''}${esc(u.bio||'')}</span></span>${ico('right',18)}</button>`;
 const identity=(u,av)=>`<div class="row nowrap who-am">${avatar(u.name,av,'big')}<div class="grow"><h2>${esc(u.name||T('Никнейм'))}</h2>${u.username?`<div class="handle">@${esc(u.username)}</div>`:''}<div class="body">${u.bio?esc(u.bio):`<span class="mute">${T('Өзіңіз туралы әзірге жазылмаған.')}</span>`}</div></div></div>`;
+const igHead=(u,av,posts,own)=>`<div class="ighead">${avatar(u.name,av,'big')}<div class="grow" style="min-width:0"><h2>${esc(u.name||T('Никнейм'))}</h2><div class="igstats">${own?`<button type="button" data-act="sub" data-v="posts"><b>${posts}</b><span>${T('Жазбалар')}</span></button>`:`<div><b>${posts}</b><span>${T('Жазбалар')}</span></div>`}<button type="button" data-act="follows" data-type="followers"><b>${u.followers}</b><span>${T('Жазылушылар')}</span></button><button type="button" data-act="follows" data-type="following"><b>${u.following}</b><span>${T('Жазылымдар')}</span></button></div></div></div><div class="igbio">${u.username?`<div class="handle">@${esc(u.username)}</div>`:''}<div class="body">${u.bio?esc(u.bio):`<span class="mute">${T('Өзіңіз туралы әзірге жазылмаған.')}</span>`}</div></div>`;
 const counts=u=>`<div class="row follows">${btn(`<b>${u.followers}</b> ${T('Жазылушылар')}`,'follows',{type:'followers'},'ghost grow')}${btn(`<b>${u.following}</b> ${T('Жазылымдар')}`,'follows',{type:'following'},'ghost grow')}</div>`;
 async function profilePage(stale){
   const sub=view.sub||'';
@@ -839,10 +843,9 @@ async function profilePage(stale){
   if(sub==='reports'&&user.mod){const [q,qd]=await Promise.all([call('mod_queue'),call('mod_dm')]);if(!q||stale())return null;
     return backHead(T('Шағымдар (модератор)'),'sub',{v:''})+((qd||[]).length?`<h2>${T('Жеке хаттағы шағымдар')}</h2>`+qd.map(r=>`<div class="card"><div class="mute">${esc(r.name)} · ${when(r.created)}</div><p class="body">${esc(r.body)}</p><div class="row">${[['dismiss','Негізсіз'],['delete','Өшіру'],['ban','Сайттан бұғаттау']].map(([v,l])=>tb(l,'moddm',{id:r.id,v},'ghost')).join('')}</div></div>`).join('')+`<h2>${T('Чаттар')}</h2>`:'')+(q.map(r=>`<div class="card"><div class="mute">${esc(D(r.title))} · ${esc(T(r.reason))}</div><p class="body">${esc(D(r.content))}</p>${(r.media||[]).map(m=>`<p><a href="${esc(m.url)}" target="_blank" rel="noopener">${T(m.video?'Видео':'Фото')}</a></p>`).join('')}<div class="row">${[['dismiss','Негізсіз'],['delete','Өшіру'],['remove','Чаттан шығару'],['ban','Сайттан бұғаттау']].map(([k,l])=>tb(l,'resolve',{report:r.id,do:k},'ghost')).join('')}${tb('Ескерту жіберу','warn',{report:r.id},'ghost')}</div></div>`).join('')||empty('Шағым жоқ.'))}
   const p=await call('profile');if(!p||stale())return null;view.profile=p;
-  return`<div class="row nowrap head"><h1 class="grow">${T('Профиль')}</h1></div>${identity({name:user.nick,username:p.username,bio:p.bio},p.avatar)}<div class="mute">${T('Тіркелген күні')}: ${day(p.joined)}</div>${counts(p)}
-    <div class="row">${(user.interests||[]).map(t=>`<span class="chip">${esc(T(t))}</span>`).join('')}</div>
+  return`<div class="row nowrap head"><h1 class="grow">${T('Профиль')}</h1></div>${igHead({name:user.nick,username:p.username,bio:p.bio,followers:p.followers,following:p.following},p.avatar,p.posts,true)}
+    <div class="row">${(user.interests||[]).map(t=>`<span class="chip">${esc(T(t))}</span>`).join('')}</div><div class="mute">${T('Тіркелген күні')}: ${day(p.joined)}</div>
     <div class="row top8 actions">${tb('Профильді өңдеу','edit',{},'ghost grow')}${tb('Профильді бөлісу','shareprofile',{},'ghost grow')}</div>
-    <div class="stats">${[['posts','Жарияланым',p.posts,'doc'],['chats','Чаттар',p.chats,'chat'],['saved','Сақталған',p.saved,'mark']].map(([k,l,n,i])=>`<button type="button" class="stat ${k}" data-act="sub" data-v="${k}" title="${T(l)}" aria-label="${T(l)}: ${n}">${ico(i,26)}<b>${n}</b></button>`).join('')}</div>
 `;
 }
 // Өзгеріс болмаса қайта салмаймыз (жазып отырған мәтін жоғалмасын)
